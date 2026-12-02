@@ -1,0 +1,7 @@
+{
+ "H1": "G-S − P-S @ 0: not supported / unclear; G-S − P-S @ -5: not supported / unclear; L-S − P-S @ 0: not supported / unclear; L-S − P-S @ -5: not supported / unclear; M-S − P-S @ 0: not supported / unclear; M-S − P-S @ -5: not supported / unclear",
+ "H2": "not supported",
+ "H3": "median delay M-S @ 0 dB = 0.85 s → supported",
+ "H4": "Δ ratio per seed @ 0 dB = {2026: 1.022, 2027: 1.032, 2028: 1.045, 2029: 0.969, 2030: 0.997} → not supported",
+ "H5": "M-S − M-O @ overall: not supported / unclear; M-S − M-O @ -5: supported; M-O − M-S @ speech-only: not supported / unclear; P-S − P-O @ overall: not supported / unclear; P-S − P-O @ -5: not supported / unclear; P-O − P-S @ speech-only: not supported / unclear"
+}
