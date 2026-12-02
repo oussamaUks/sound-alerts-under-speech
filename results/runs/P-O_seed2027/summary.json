@@ -1,0 +1,50 @@
+{
+ "name": "P-O_seed2027",
+ "kind": "P",
+ "mode": "O",
+ "seed": 2027,
+ "params": 51011,
+ "best_epoch": 21,
+ "epochs_run": 31,
+ "best_val_mean_ap": 0.6127040169455353,
+ "best_val_ap": {
+  "clean": {
+   "door_wood_knock": 0.814781746031746,
+   "crying_baby": 0.7085095551378446,
+   "clock_alarm": 0.7281840966051492
+  },
+  "10": {
+   "door_wood_knock": 0.7694386087768441,
+   "crying_baby": 0.6065325215325215,
+   "clock_alarm": 0.6961966604823748
+  },
+  "5": {
+   "door_wood_knock": 0.6387867647058824,
+   "crying_baby": 0.5318254876321238,
+   "clock_alarm": 0.6992207792207792
+  },
+  "0": {
+   "door_wood_knock": 0.39488536155202825,
+   "crying_baby": 0.4519437317104203,
+   "clock_alarm": 0.7464216455813093
+  },
+  "-5": {
+   "door_wood_knock": 0.2705694792536898,
+   "crying_baby": 0.3889876108546185,
+   "clock_alarm": 0.7442762051056981
+  }
+ },
+ "minutes": 0.602095894018809,
+ "train_cfg": {
+  "lr": 0.001,
+  "batch": 32,
+  "max_epochs": 60,
+  "patience": 10,
+  "pos_weight": 49.0,
+  "p_mixed": 0.75,
+  "tsr_lo": -5.0,
+  "tsr_hi": 15.0,
+  "speech_only_frac": 0.1
+ },
+ "status": "preliminary, validation"
+}
