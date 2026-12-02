@@ -1,0 +1,25 @@
+# Data (never commit audio)
+Dataset/
+listen/
+*.wav
+*.flac
+*.mp3
+
+# Features, checkpoints, caches
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+cache/
+outputs/
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Windows / OneDrive
+desktop.ini
+Thumbs.db
