@@ -1,0 +1,16 @@
+hypothesis,comparison,condition,metric,diff_2026,diff_2027,diff_2028,diff_2029,diff_2030,mean,std,verdict
+H1,G-S − P-S,0,macro-AP,-0.0414,0.0442,0.0053,0.0552,0.2427,0.0612,0.1083,not supported / unclear
+H1,G-S − P-S,-5,macro-AP,-0.0347,0.0398,0.036,0.0355,0.2413,0.0636,0.1041,not supported / unclear
+H1,L-S − P-S,0,macro-AP,-0.0004,0.0932,0.112,0.0509,0.053,0.0617,0.0435,not supported / unclear
+H1,L-S − P-S,-5,macro-AP,0.0423,0.0454,0.1016,-0.0282,0.074,0.047,0.0484,not supported / unclear
+H1,M-S − P-S,0,macro-AP,0.0743,0.0456,0.1219,0.1022,-0.0096,0.0669,0.0516,not supported / unclear
+H1,M-S − P-S,-5,macro-AP,0.0659,-0.0244,0.1158,0.0756,0.0374,0.054,0.0521,not supported / unclear
+H2,M-S − L-S,0,macro-AP,0.0746,-0.0476,0.0099,0.0513,-0.0626,0.0051,0.0599,not supported / unclear
+H2,M-S − L-S,-5,macro-AP,0.0235,-0.0698,0.0142,0.1037,-0.0366,0.007,0.0661,not supported / unclear
+H2,M-S − L-S,clean,macro-AP,-0.0189,-0.012,0.0072,0.1216,-0.0289,0.0138,0.0617,not supported / unclear
+H5,M-S − M-O,overall,macro-AP,0.0758,0.0883,0.1338,0.0303,-0.0113,0.0634,0.0557,not supported / unclear
+H5,M-S − M-O,-5,macro-AP,0.1418,0.0709,0.2103,0.1035,0.0392,0.1131,0.0663,supported
+H5,M-O − M-S,speech-only,false-alert rate (expect O > S),0.0,0.055,0.015,0.03,0.0,0.02,0.0232,not supported / unclear
+H5,P-S − P-O,overall,macro-AP,-0.0013,0.0887,0.0987,-0.1109,-0.0233,0.0104,0.0865,not supported / unclear
+H5,P-S − P-O,-5,macro-AP,0.0227,0.1223,0.114,-0.0067,-0.0209,0.0463,0.0675,not supported / unclear
+H5,P-O − P-S,speech-only,false-alert rate (expect O > S),0.0,0.03,0.015,0.04,-0.045,0.008,0.0333,not supported / unclear
