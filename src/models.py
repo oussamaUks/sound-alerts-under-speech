@@ -112,6 +112,10 @@ class SSM(nn.Module):
         self.out_proj = nn.Linear(E, d)
         self.record_delta = False
         self.last_delta = None                                    # (B, T, E) when record_delta
+        # Step 17 intervention (inference only, M): None = normal; "mean" = delta replaced by its mean over
+        # time (per item and channel); "shuffle" = delta frames randomly permuted over time (per item).
+        self.delta_mode = None
+        self.shuffle_seed = 0
 
     def forward(self, x):                                         # x: (B, T, d)
         Bsz, T, _ = x.shape
@@ -125,6 +129,12 @@ class SSM(nn.Module):
         else:
             delta = F.softplus(self.dt_bias).expand(Bsz, T, -1)   # same at every frame
             Bm, Cm = self.B.expand(Bsz, T, -1, -1), self.C.expand(Bsz, T, -1, -1)  # (B, T, E, N)
+        if self.delta_mode == "mean":
+            delta = delta.mean(1, keepdim=True).expand(-1, T, -1)
+        elif self.delta_mode == "shuffle":
+            g = torch.Generator().manual_seed(self.shuffle_seed)
+            perm = torch.argsort(torch.rand(Bsz, T, generator=g), dim=1).to(delta.device)   # (B, T)
+            delta = torch.gather(delta, 1, perm.unsqueeze(-1).expand(-1, -1, delta.shape[-1]))
         if self.record_delta:
             self.last_delta = delta.detach()
         dA = torch.exp(delta.unsqueeze(-1) * A)                   # (B, T, E, N)
