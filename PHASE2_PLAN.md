@@ -1,6 +1,7 @@
 # Phase 2 plan — Household Sound Alerts under Speech Overlap
 
-**Status: PLANNED — committed before any Phase 2 training (2026-12-03).**
+**Status: FROZEN (2026-12-03).** Plan committed before any Phase 2 training (`577652d`); thresholds of all
+40 runs frozen in `results/phase2/frozen/` (SHA-256 of each `final.pt`) before the Phase 2 test was run.
 Phase 1 (ANALYSIS_PLAN.md, freeze `d9eba2c`, test `1c08264`) is final and is never changed.
 
 ## 1. Why a Phase 2
@@ -62,8 +63,10 @@ Names `M-S-R2_seed2026` etc. Queue order: seed by seed, G last; if time runs out
 * **Fresh:** real-room recordings made by us on 2026-12-03, before any model is run on them. About 40 phone clips,
   5–15 s, people talking in the room: ~10 door knocks, ~10 alarms (phone/clock), ~6 baby cries (a video played on a
   speaker is allowed and reported), ~14 talking only. Labels in `splits/realroom_manifest.csv`
-  (`filename, label, onset_s, room, distance_m, notes`), written before any model sees the clips. Audio → mono,
-  resampled to 16 kHz.
+  (`filename, label, onset_s, room, distance_m, notes`), written and committed before any model sees the clips.
+  Audio (in `Dataset/4 - Real Room/`) → mono, resampled to 16 kHz, then scaled to an active level of −25 dBFS
+  (the level of the training speech-only clips), because phone recording levels are arbitrary. *(Added before the
+  Phase 2 freeze and before any recording was made.)*
   Evaluation = **streaming** (2 s window, each run's frozen thresholds; Phase 1 runs use Phase 1 thresholds):
   a target clip is **detected** if the correct sound's alert fires at or after `onset_s`; a talking-only clip has a
   **false alert** if any of the three alerts fires. Phase 1 (P-S, G-S, L-S, M-S), R1 and R2 models are all run.

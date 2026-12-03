@@ -213,3 +213,78 @@ def train_run_p2(kind, recipe, seed, waves, rows, speech, ev, feat, device, cfg=
     json.dump(summary, open(small / "summary.json", "w"), indent=1)
     (big / "last.pt").unlink(missing_ok=True)
     return summary, log
+
+
+# =========================================================================== evaluation helpers (notebooks 09-12)
+CONFIGS_ALL = [(k, r) for r in ["R1", "R2"] for k in MODELS_ORDER]
+P1_RUNS = ["P-S", "G-S", "L-S", "M-S"]               # Phase 1 runs compared with Phase 2 (speech training)
+
+
+def complete_configs(res_dir, seeds=SEEDS):
+    """Configurations (kind, recipe) whose runs exist for ALL seeds (only these are frozen and tested)."""
+    return [(k, r) for k, r in CONFIGS_ALL
+            if all((res_dir / run_name(k, r, s) / "summary.json").exists() for s in seeds)]
+
+
+def sha256(path):
+    import hashlib
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def load_p2_model(kind, recipe, seed, device, out_dir=None, cfg=Config):
+    from .models import Detector
+    m = Detector(kind).to(device)
+    m.load_state_dict(torch.load((out_dir or default_dirs(cfg)[0]) / run_name(kind, recipe, seed) / "final.pt",
+                                 map_location=device))
+    return m.eval()
+
+
+def load_p1_model(run, seed, device, cfg=Config):
+    from .models import Detector
+    m = Detector(run[0]).to(device)
+    m.load_state_dict(torch.load(cfg.OUT / "runs" / f"{run}_seed{seed}" / "best.pt", map_location=device))
+    return m.eval()
+
+
+@torch.no_grad()
+def frame_logits_many(model, feat, waves, device, batch=32):
+    """Equal-length waveforms (N, n) -> frame logits (N, T, 3) (causal model, whole signal at once)."""
+    model.eval()
+    out = []
+    for i in range(0, len(waves), batch):
+        x = feat(torch.from_numpy(np.ascontiguousarray(waves[i:i + batch])).to(device))
+        out.append(model(x)[1].float().cpu())
+    return torch.cat(out).numpy()
+
+
+def windowed_lme_batch(frame_logits, W):
+    """Vectorised analysis.windowed_lme: log-mean-exp over the last W frames (fewer at the start). (N,T,3)->(N,T,3)"""
+    z = torch.from_numpy(np.asarray(frame_logits, np.float64))
+    N, T, K = z.shape
+    zp = torch.cat([torch.full((N, W - 1, K), -float("inf"), dtype=z.dtype), z], 1)
+    win = zp.unfold(1, W, 1)                                  # (N, T, K, W)
+    cnt = torch.clamp(torch.arange(1, T + 1, dtype=z.dtype), max=W)
+    return (torch.logsumexp(win, -1) - torch.log(cnt)[None, :, None]).numpy()
+
+
+@torch.no_grad()
+def delta_variation(model, X, batch=256):
+    """Plan Q4: for each item and channel, std of delta over time / mean over time; averaged over channels+items."""
+    model.eval()
+    blk = model.block
+    blk.record_delta = True
+    vals = []
+    for i in range(0, len(X), batch):
+        model(X[i:i + batch])
+        d = blk.last_delta.float()                            # (B, T, E)
+        vals.append((d.std(1) / d.mean(1)).mean(1).cpu())
+    blk.record_delta = False
+    return float(torch.cat(vals).mean())
+
+
+def verdict(d):
+    """Phase 1 rule: all seeds the same sign and |mean| > std."""
+    d = np.asarray(d, float)
+    if len(d) > 1 and (np.all(d > 0) or np.all(d < 0)) and abs(d.mean()) > d.std(ddof=1):
+        return "supported" if d.mean() > 0 else "reversed"
+    return "not supported / unclear"
