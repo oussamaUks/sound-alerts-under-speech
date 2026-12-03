@@ -1,0 +1,629 @@
+{
+ "status": "FROZEN before the Phase 2 test was run",
+ "date": "2026-12-03",
+ "plan_commit": "577652d19ac6477568bb5bcba467447102984865",
+ "threshold_rule": "max F1 over all validation clips (5 conditions pooled, speech-only items not used)",
+ "model_selection": "final epoch (no selection on validation)",
+ "streaming_window_s": 2,
+ "streaming_window_frames": 25,
+ "configs": [
+  "M-S-R1",
+  "L-S-R1",
+  "P-S-R1",
+  "G-S-R1",
+  "M-S-R2",
+  "L-S-R2",
+  "P-S-R2",
+  "G-S-R2"
+ ],
+ "missing_configs": [],
+ "seeds": [
+  2026,
+  2027,
+  2028,
+  2029,
+  2030
+ ],
+ "runs": {
+  "M-S-R1_seed2026": {
+   "checkpoint": "OUT/phase2/runs/M-S-R1_seed2026/final.pt",
+   "sha256": "594cc75d144ae74fcafe7246d4b9a98918ef889ff447b63a5e9e12d013980535",
+   "final_val_mean_ap": 0.729318387814596,
+   "thresholds": {
+    "door_wood_knock": 2.0642318725585938,
+    "crying_baby": 0.5571975708007812,
+    "clock_alarm": 4.017242431640625
+   },
+   "val_f1": {
+    "door_wood_knock": 0.674698795180723,
+    "crying_baby": 0.5303030303030303,
+    "clock_alarm": 0.9565217391304348
+   }
+  },
+  "M-S-R1_seed2027": {
+   "checkpoint": "OUT/phase2/runs/M-S-R1_seed2027/final.pt",
+   "sha256": "2c91f15e1457f7aebe7953c9cf23e8cdfb536b23c465ffb1246d4225fc24648a",
+   "final_val_mean_ap": 0.7082600333123884,
+   "thresholds": {
+    "door_wood_knock": 2.6554102897644043,
+    "crying_baby": 0.8325867652893066,
+    "clock_alarm": 1.9546866416931152
+   },
+   "val_f1": {
+    "door_wood_knock": 0.7407407407407408,
+    "crying_baby": 0.5289256198347108,
+    "clock_alarm": 0.8484848484848486
+   }
+  },
+  "M-S-R1_seed2028": {
+   "checkpoint": "OUT/phase2/runs/M-S-R1_seed2028/final.pt",
+   "sha256": "bec15aacfeb230502630a3bb7e95a1346b3ee8bdb23d59dd248323dbc53886cb",
+   "final_val_mean_ap": 0.6960844645078103,
+   "thresholds": {
+    "door_wood_knock": 3.5228819847106934,
+    "crying_baby": 2.939669609069824,
+    "clock_alarm": 4.860008239746094
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6285714285714286,
+    "crying_baby": 0.4878048780487805,
+    "clock_alarm": 0.9275362318840579
+   }
+  },
+  "M-S-R1_seed2029": {
+   "checkpoint": "OUT/phase2/runs/M-S-R1_seed2029/final.pt",
+   "sha256": "b25a6b2b075941223e14ffe9478aef4d119d728dcf19899d99308e9bbd0d143e",
+   "final_val_mean_ap": 0.7071600631760128,
+   "thresholds": {
+    "door_wood_knock": 4.20405387878418,
+    "crying_baby": 1.9298686981201172,
+    "clock_alarm": 3.5387258529663086
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6571428571428571,
+    "crying_baby": 0.5263157894736842,
+    "clock_alarm": 0.8524590163934427
+   }
+  },
+  "M-S-R1_seed2030": {
+   "checkpoint": "OUT/phase2/runs/M-S-R1_seed2030/final.pt",
+   "sha256": "6e7701ddddaa7c7692ff910eec7480dd0d8e994be33e93fa11ebed09141bf7b5",
+   "final_val_mean_ap": 0.6270168253704351,
+   "thresholds": {
+    "door_wood_knock": 2.42177152633667,
+    "crying_baby": 3.347740650177002,
+    "clock_alarm": 3.819088935852051
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6666666666666667,
+    "crying_baby": 0.5970149253731343,
+    "clock_alarm": 0.7619047619047619
+   }
+  },
+  "L-S-R1_seed2026": {
+   "checkpoint": "OUT/phase2/runs/L-S-R1_seed2026/final.pt",
+   "sha256": "eacad9f918f48b1566fa117e62b5a778e3239fa91cf56bb695b3bcc6f0366bcd",
+   "final_val_mean_ap": 0.6910688515503096,
+   "thresholds": {
+    "door_wood_knock": 1.3049249649047852,
+    "crying_baby": 1.0730290412902832,
+    "clock_alarm": 2.176011085510254
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6304347826086957,
+    "crying_baby": 0.5263157894736842,
+    "clock_alarm": 0.8918918918918919
+   }
+  },
+  "L-S-R1_seed2027": {
+   "checkpoint": "OUT/phase2/runs/L-S-R1_seed2027/final.pt",
+   "sha256": "68da006719b42ec4d33289596fc640b87fb155aefb72bf319af70ca4643a2081",
+   "final_val_mean_ap": 0.7073977790097248,
+   "thresholds": {
+    "door_wood_knock": 2.659088134765625,
+    "crying_baby": 1.3883075714111328,
+    "clock_alarm": 4.035373687744141
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6756756756756757,
+    "crying_baby": 0.505050505050505,
+    "clock_alarm": 0.8387096774193549
+   }
+  },
+  "L-S-R1_seed2028": {
+   "checkpoint": "OUT/phase2/runs/L-S-R1_seed2028/final.pt",
+   "sha256": "a6a9d49f7c194dd6a072785377e5c0cda0065d7b2e95c7ba415972def31f9031",
+   "final_val_mean_ap": 0.739124361097358,
+   "thresholds": {
+    "door_wood_knock": 1.6187744140625,
+    "crying_baby": 1.3670244216918945,
+    "clock_alarm": 3.717794418334961
+   },
+   "val_f1": {
+    "door_wood_knock": 0.7333333333333334,
+    "crying_baby": 0.46846846846846846,
+    "clock_alarm": 0.9565217391304348
+   }
+  },
+  "L-S-R1_seed2029": {
+   "checkpoint": "OUT/phase2/runs/L-S-R1_seed2029/final.pt",
+   "sha256": "79bc187b5d97a746eb98557c1a3e4c3d5bf0a178b8fda49386e7358f9504e629",
+   "final_val_mean_ap": 0.7077178059722036,
+   "thresholds": {
+    "door_wood_knock": 2.910989761352539,
+    "crying_baby": 2.1294546127319336,
+    "clock_alarm": 2.5601749420166016
+   },
+   "val_f1": {
+    "door_wood_knock": 0.675,
+    "crying_baby": 0.5652173913043479,
+    "clock_alarm": 0.8615384615384616
+   }
+  },
+  "L-S-R1_seed2030": {
+   "checkpoint": "OUT/phase2/runs/L-S-R1_seed2030/final.pt",
+   "sha256": "f0f9929c2f42b9367176769ab2c9bb370cb7effedbf4748eb33e1c37a3fb7f38",
+   "final_val_mean_ap": 0.6332190275991041,
+   "thresholds": {
+    "door_wood_knock": 2.6483821868896484,
+    "crying_baby": 1.4118695259094238,
+    "clock_alarm": 4.041154861450195
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5316455696202531,
+    "crying_baby": 0.5289256198347108,
+    "clock_alarm": 0.7368421052631579
+   }
+  },
+  "P-S-R1_seed2026": {
+   "checkpoint": "OUT/phase2/runs/P-S-R1_seed2026/final.pt",
+   "sha256": "253d2cc17b2d39d250cb6d7e7195867e115f310da02e53d247e84c339f3a7572",
+   "final_val_mean_ap": 0.7163389323749783,
+   "thresholds": {
+    "door_wood_knock": 3.1945762634277344,
+    "crying_baby": 2.1963019371032715,
+    "clock_alarm": 1.3380732536315918
+   },
+   "val_f1": {
+    "door_wood_knock": 0.676056338028169,
+    "crying_baby": 0.5517241379310344,
+    "clock_alarm": 0.9090909090909091
+   }
+  },
+  "P-S-R1_seed2027": {
+   "checkpoint": "OUT/phase2/runs/P-S-R1_seed2027/final.pt",
+   "sha256": "1f4a40df70457cd2aeb32210a684f8d93b215a259ffafbe1c67dd97c46e402b5",
+   "final_val_mean_ap": 0.7870629789090837,
+   "thresholds": {
+    "door_wood_knock": 2.2202935218811035,
+    "crying_baby": 1.070037841796875,
+    "clock_alarm": 2.8323049545288086
+   },
+   "val_f1": {
+    "door_wood_knock": 0.717391304347826,
+    "crying_baby": 0.6226415094339622,
+    "clock_alarm": 0.8387096774193549
+   }
+  },
+  "P-S-R1_seed2028": {
+   "checkpoint": "OUT/phase2/runs/P-S-R1_seed2028/final.pt",
+   "sha256": "09d808d6fde8d2691f1b94b876abedeefffaf089cdad54a092f4010c89eaf82f",
+   "final_val_mean_ap": 0.7186429147651279,
+   "thresholds": {
+    "door_wood_knock": 2.410761833190918,
+    "crying_baby": 1.2437019348144531,
+    "clock_alarm": 3.2064476013183594
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6329113924050633,
+    "crying_baby": 0.5483870967741935,
+    "clock_alarm": 0.9411764705882354
+   }
+  },
+  "P-S-R1_seed2029": {
+   "checkpoint": "OUT/phase2/runs/P-S-R1_seed2029/final.pt",
+   "sha256": "b976ae893895c3f4752afffdb8e25e9931dac7a70a9d123142b633e509fbc31c",
+   "final_val_mean_ap": 0.7025541084425584,
+   "thresholds": {
+    "door_wood_knock": 1.170177936553955,
+    "crying_baby": 2.3578548431396484,
+    "clock_alarm": 3.7185473442077637
+   },
+   "val_f1": {
+    "door_wood_knock": 0.56,
+    "crying_baby": 0.5882352941176471,
+    "clock_alarm": 0.7719298245614035
+   }
+  },
+  "P-S-R1_seed2030": {
+   "checkpoint": "OUT/phase2/runs/P-S-R1_seed2030/final.pt",
+   "sha256": "91ed8b22563ad371eb9c55c71c86c9e5ebfe3686aa46e179c765a684bb3dc9f0",
+   "final_val_mean_ap": 0.6785270495846245,
+   "thresholds": {
+    "door_wood_knock": 2.491692543029785,
+    "crying_baby": 2.3351898193359375,
+    "clock_alarm": 1.9817538261413574
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5316455696202531,
+    "crying_baby": 0.6666666666666666,
+    "clock_alarm": 0.8115942028985507
+   }
+  },
+  "G-S-R1_seed2026": {
+   "checkpoint": "OUT/phase2/runs/G-S-R1_seed2026/final.pt",
+   "sha256": "dcd97e343349a39b8638ac2d98ac25c8f60d3e736d2051e59dd77ee723332ab0",
+   "final_val_mean_ap": 0.6883711430459641,
+   "thresholds": {
+    "door_wood_knock": 1.4363818168640137,
+    "crying_baby": 2.0474038124084473,
+    "clock_alarm": 2.39632511138916
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5925925925925926,
+    "crying_baby": 0.5714285714285713,
+    "clock_alarm": 0.9428571428571428
+   }
+  },
+  "G-S-R1_seed2027": {
+   "checkpoint": "OUT/phase2/runs/G-S-R1_seed2027/final.pt",
+   "sha256": "087e69acb839409764ec23b15e6e20837c1135eb25f519441da8c57d1fd0837b",
+   "final_val_mean_ap": 0.6841059678324416,
+   "thresholds": {
+    "door_wood_knock": 2.109410285949707,
+    "crying_baby": 0.4504861831665039,
+    "clock_alarm": 2.887162208557129
+   },
+   "val_f1": {
+    "door_wood_knock": 0.7073170731707318,
+    "crying_baby": 0.4761904761904762,
+    "clock_alarm": 0.8571428571428571
+   }
+  },
+  "G-S-R1_seed2028": {
+   "checkpoint": "OUT/phase2/runs/G-S-R1_seed2028/final.pt",
+   "sha256": "514cb74ecb43d84ee3be28124f2abf8369b509fcb2e7e0fa819ff7f52b5511eb",
+   "final_val_mean_ap": 0.6548537528491948,
+   "thresholds": {
+    "door_wood_knock": 2.3284225463867188,
+    "crying_baby": 1.4209437370300293,
+    "clock_alarm": 3.28579044342041
+   },
+   "val_f1": {
+    "door_wood_knock": 0.708860759493671,
+    "crying_baby": 0.45528455284552843,
+    "clock_alarm": 0.8918918918918919
+   }
+  },
+  "G-S-R1_seed2029": {
+   "checkpoint": "OUT/phase2/runs/G-S-R1_seed2029/final.pt",
+   "sha256": "3342a24f2fb34384218e485f7e04bbf08e93f802ea6d88e3fe641f97f6cef377",
+   "final_val_mean_ap": 0.7172263017895247,
+   "thresholds": {
+    "door_wood_knock": 2.2246923446655273,
+    "crying_baby": 2.6839213371276855,
+    "clock_alarm": 3.1032657623291016
+   },
+   "val_f1": {
+    "door_wood_knock": 0.7368421052631577,
+    "crying_baby": 0.5205479452054794,
+    "clock_alarm": 0.8955223880597014
+   }
+  },
+  "G-S-R1_seed2030": {
+   "checkpoint": "OUT/phase2/runs/G-S-R1_seed2030/final.pt",
+   "sha256": "992895a1f6339b4583b10387c3317386b8cf8cf5376f7d69b0d712f931f65720",
+   "final_val_mean_ap": 0.6515472506607951,
+   "thresholds": {
+    "door_wood_knock": 2.3665075302124023,
+    "crying_baby": 0.7948827743530273,
+    "clock_alarm": 2.9744033813476562
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6206896551724138,
+    "crying_baby": 0.532258064516129,
+    "clock_alarm": 0.8533333333333333
+   }
+  },
+  "M-S-R2_seed2026": {
+   "checkpoint": "OUT/phase2/runs/M-S-R2_seed2026/final.pt",
+   "sha256": "b9a234695fff123f78229e376f73efcba99f4be57d81b6442654afca0eb08321",
+   "final_val_mean_ap": 0.7215416016741144,
+   "thresholds": {
+    "door_wood_knock": 2.500798225402832,
+    "crying_baby": 3.1587510108947754,
+    "clock_alarm": 4.211949348449707
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6428571428571429,
+    "crying_baby": 0.5116279069767442,
+    "clock_alarm": 0.955223880597015
+   }
+  },
+  "M-S-R2_seed2027": {
+   "checkpoint": "OUT/phase2/runs/M-S-R2_seed2027/final.pt",
+   "sha256": "d4abb22595b2f6722de852a2e108a56fa3e332fc6fbcc4fecc865731b1496674",
+   "final_val_mean_ap": 0.7218159788803313,
+   "thresholds": {
+    "door_wood_knock": 3.4887118339538574,
+    "crying_baby": 3.996204376220703,
+    "clock_alarm": 3.1779446601867676
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6172839506172839,
+    "crying_baby": 0.47222222222222215,
+    "clock_alarm": 0.9275362318840579
+   }
+  },
+  "M-S-R2_seed2028": {
+   "checkpoint": "OUT/phase2/runs/M-S-R2_seed2028/final.pt",
+   "sha256": "2f7e63e16801504beda8114367d1ea28531ca2b7c1634450c3630bf48359a15d",
+   "final_val_mean_ap": 0.6749215022848755,
+   "thresholds": {
+    "door_wood_knock": 2.218471050262451,
+    "crying_baby": 2.078122138977051,
+    "clock_alarm": 2.961766242980957
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6052631578947367,
+    "crying_baby": 0.4833333333333334,
+    "clock_alarm": 0.9565217391304348
+   }
+  },
+  "M-S-R2_seed2029": {
+   "checkpoint": "OUT/phase2/runs/M-S-R2_seed2029/final.pt",
+   "sha256": "1262d3f1a70d074731aced79d1bfa4540bcdf0192d013bae0963a20e74c29e4c",
+   "final_val_mean_ap": 0.6835278004225809,
+   "thresholds": {
+    "door_wood_knock": 1.8053498268127441,
+    "crying_baby": 2.6492066383361816,
+    "clock_alarm": 2.6706533432006836
+   },
+   "val_f1": {
+    "door_wood_knock": 0.62,
+    "crying_baby": 0.5555555555555556,
+    "clock_alarm": 0.8857142857142857
+   }
+  },
+  "M-S-R2_seed2030": {
+   "checkpoint": "OUT/phase2/runs/M-S-R2_seed2030/final.pt",
+   "sha256": "5ee5904e7be461aa153a499b4fe5031bcc7447807ed7057075f3b79ce183e838",
+   "final_val_mean_ap": 0.6940365457687951,
+   "thresholds": {
+    "door_wood_knock": 2.066586494445801,
+    "crying_baby": 3.9628047943115234,
+    "clock_alarm": 1.049537181854248
+   },
+   "val_f1": {
+    "door_wood_knock": 0.607843137254902,
+    "crying_baby": 0.5263157894736842,
+    "clock_alarm": 0.868421052631579
+   }
+  },
+  "L-S-R2_seed2026": {
+   "checkpoint": "OUT/phase2/runs/L-S-R2_seed2026/final.pt",
+   "sha256": "84adaa6c9a49dbf95c4fb7741a77993f217546a1c122fb32883f405b214751b3",
+   "final_val_mean_ap": 0.7022273259544052,
+   "thresholds": {
+    "door_wood_knock": 2.608564853668213,
+    "crying_baby": 2.6122255325317383,
+    "clock_alarm": 2.450946807861328
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6923076923076923,
+    "crying_baby": 0.5154639175257731,
+    "clock_alarm": 0.8923076923076922
+   }
+  },
+  "L-S-R2_seed2027": {
+   "checkpoint": "OUT/phase2/runs/L-S-R2_seed2027/final.pt",
+   "sha256": "640bcf4ab7df9a7b00c68d1b37dc9252cad512c47b5e24b821273d5a263b1c01",
+   "final_val_mean_ap": 0.7470602019500857,
+   "thresholds": {
+    "door_wood_knock": 2.7354025840759277,
+    "crying_baby": 2.584603786468506,
+    "clock_alarm": 3.222590446472168
+   },
+   "val_f1": {
+    "door_wood_knock": 0.7341772151898733,
+    "crying_baby": 0.5176470588235293,
+    "clock_alarm": 0.8437500000000001
+   }
+  },
+  "L-S-R2_seed2028": {
+   "checkpoint": "OUT/phase2/runs/L-S-R2_seed2028/final.pt",
+   "sha256": "be976de097def352310d075433abbb308972d25ce1b572161bb9a0abe7af2f1e",
+   "final_val_mean_ap": 0.7027459454652311,
+   "thresholds": {
+    "door_wood_knock": 2.540982246398926,
+    "crying_baby": 2.9840197563171387,
+    "clock_alarm": 2.4254326820373535
+   },
+   "val_f1": {
+    "door_wood_knock": 0.65,
+    "crying_baby": 0.5176470588235293,
+    "clock_alarm": 0.9295774647887323
+   }
+  },
+  "L-S-R2_seed2029": {
+   "checkpoint": "OUT/phase2/runs/L-S-R2_seed2029/final.pt",
+   "sha256": "873f819e02d809c5d82d74c3f87f6ded240efa1e2664a18bcce0a33ba3c31ce0",
+   "final_val_mean_ap": 0.7279706895194605,
+   "thresholds": {
+    "door_wood_knock": 1.8790736198425293,
+    "crying_baby": 4.44477653503418,
+    "clock_alarm": 1.9273052215576172
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6262626262626263,
+    "crying_baby": 0.4776119402985075,
+    "clock_alarm": 0.8767123287671234
+   }
+  },
+  "L-S-R2_seed2030": {
+   "checkpoint": "OUT/phase2/runs/L-S-R2_seed2030/final.pt",
+   "sha256": "2083814b7d0b1f06cfe19c9e2e62f31500e7f30f319f63941562460213470a03",
+   "final_val_mean_ap": 0.7071198164493832,
+   "thresholds": {
+    "door_wood_knock": 2.3225326538085938,
+    "crying_baby": 3.545286178588867,
+    "clock_alarm": 2.144998550415039
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6067415730337078,
+    "crying_baby": 0.4691358024691358,
+    "clock_alarm": 0.8918918918918919
+   }
+  },
+  "P-S-R2_seed2026": {
+   "checkpoint": "OUT/phase2/runs/P-S-R2_seed2026/final.pt",
+   "sha256": "3ad130391d66eed1337e0894733063d810c07f0fb30068ae1803db157d34caec",
+   "final_val_mean_ap": 0.7109692057290476,
+   "thresholds": {
+    "door_wood_knock": 2.5625696182250977,
+    "crying_baby": 3.486644744873047,
+    "clock_alarm": 2.5055103302001953
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6111111111111112,
+    "crying_baby": 0.6,
+    "clock_alarm": 0.8205128205128205
+   }
+  },
+  "P-S-R2_seed2027": {
+   "checkpoint": "OUT/phase2/runs/P-S-R2_seed2027/final.pt",
+   "sha256": "ec3578f740d97e6cf78aa5c9b6471cb403bf7964ee3c7f5963201c68d61d62b6",
+   "final_val_mean_ap": 0.7468600588901708,
+   "thresholds": {
+    "door_wood_knock": 2.5900168418884277,
+    "crying_baby": 2.298985481262207,
+    "clock_alarm": 2.3807640075683594
+   },
+   "val_f1": {
+    "door_wood_knock": 0.627906976744186,
+    "crying_baby": 0.6105263157894736,
+    "clock_alarm": 0.9166666666666667
+   }
+  },
+  "P-S-R2_seed2028": {
+   "checkpoint": "OUT/phase2/runs/P-S-R2_seed2028/final.pt",
+   "sha256": "afef1b502d3bc2b239163f0501096892b83963e1c5aff8deac35a2e4baf5182a",
+   "final_val_mean_ap": 0.6847196671211356,
+   "thresholds": {
+    "door_wood_knock": 2.3463454246520996,
+    "crying_baby": 3.0432987213134766,
+    "clock_alarm": 3.007993221282959
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5227272727272727,
+    "crying_baby": 0.5714285714285715,
+    "clock_alarm": 0.9166666666666667
+   }
+  },
+  "P-S-R2_seed2029": {
+   "checkpoint": "OUT/phase2/runs/P-S-R2_seed2029/final.pt",
+   "sha256": "d424ef61c5395e5fe1f45f3e52350951696c3c24eaf6ecbb4b8ef14ccc1a6c20",
+   "final_val_mean_ap": 0.7058109681438669,
+   "thresholds": {
+    "door_wood_knock": 2.6434378623962402,
+    "crying_baby": 3.0105953216552734,
+    "clock_alarm": 3.1778669357299805
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5714285714285715,
+    "crying_baby": 0.5897435897435896,
+    "clock_alarm": 0.9117647058823529
+   }
+  },
+  "P-S-R2_seed2030": {
+   "checkpoint": "OUT/phase2/runs/P-S-R2_seed2030/final.pt",
+   "sha256": "0cb27260339cb13f5d726b24ae3f3f1a70fc6ef14894f7dd72b2a67cfa11e5e7",
+   "final_val_mean_ap": 0.7227169668818828,
+   "thresholds": {
+    "door_wood_knock": 1.6502137184143066,
+    "crying_baby": 2.459838390350342,
+    "clock_alarm": 2.8027405738830566
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5689655172413792,
+    "crying_baby": 0.5892857142857143,
+    "clock_alarm": 0.8955223880597014
+   }
+  },
+  "G-S-R2_seed2026": {
+   "checkpoint": "OUT/phase2/runs/G-S-R2_seed2026/final.pt",
+   "sha256": "55d48e2d0a3e25166e2abe212e4a423d0ed0899069002460da07fb7855aaba24",
+   "final_val_mean_ap": 0.6940882224174808,
+   "thresholds": {
+    "door_wood_knock": 1.7978730201721191,
+    "crying_baby": 2.188382625579834,
+    "clock_alarm": 3.3044004440307617
+   },
+   "val_f1": {
+    "door_wood_knock": 0.6206896551724138,
+    "crying_baby": 0.5384615384615384,
+    "clock_alarm": 0.9117647058823529
+   }
+  },
+  "G-S-R2_seed2027": {
+   "checkpoint": "OUT/phase2/runs/G-S-R2_seed2027/final.pt",
+   "sha256": "7c776548a5690c0faab2c2edbb5901fb68c0c3d42f8baae66d5a75b8ca4fb095",
+   "final_val_mean_ap": 0.6901028230045452,
+   "thresholds": {
+    "door_wood_knock": 1.820317268371582,
+    "crying_baby": 2.87347412109375,
+    "clock_alarm": 3.2084646224975586
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5454545454545454,
+    "crying_baby": 0.5609756097560975,
+    "clock_alarm": 0.904109589041096
+   }
+  },
+  "G-S-R2_seed2028": {
+   "checkpoint": "OUT/phase2/runs/G-S-R2_seed2028/final.pt",
+   "sha256": "f3e872bf3a1afbfb3e011f49bb46e63dd2f9365460c8404600f1a4ab46843c7b",
+   "final_val_mean_ap": 0.6351239066358303,
+   "thresholds": {
+    "door_wood_knock": 1.8543639183044434,
+    "crying_baby": 2.984766960144043,
+    "clock_alarm": 3.445197105407715
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5393258426966292,
+    "crying_baby": 0.48648648648648646,
+    "clock_alarm": 0.8955223880597014
+   }
+  },
+  "G-S-R2_seed2029": {
+   "checkpoint": "OUT/phase2/runs/G-S-R2_seed2029/final.pt",
+   "sha256": "9e875085bd0974891710f454b72770dff1b434d33f7f3a841536fedf4e3899c6",
+   "final_val_mean_ap": 0.6346438056336068,
+   "thresholds": {
+    "door_wood_knock": 1.3227996826171875,
+    "crying_baby": 3.282585620880127,
+    "clock_alarm": 3.1478490829467773
+   },
+   "val_f1": {
+    "door_wood_knock": 0.56,
+    "crying_baby": 0.5352112676056339,
+    "clock_alarm": 0.8450704225352113
+   }
+  },
+  "G-S-R2_seed2030": {
+   "checkpoint": "OUT/phase2/runs/G-S-R2_seed2030/final.pt",
+   "sha256": "756c74835b4a51e46394cb52079c27dde00e61ab59bd7e93d1431218947bc03b",
+   "final_val_mean_ap": 0.6383738659932523,
+   "thresholds": {
+    "door_wood_knock": 1.6880760192871094,
+    "crying_baby": 1.1925220489501953,
+    "clock_alarm": 3.396728515625
+   },
+   "val_f1": {
+    "door_wood_knock": 0.5909090909090908,
+    "crying_baby": 0.4903225806451612,
+    "clock_alarm": 0.8857142857142857
+   }
+  }
+ }
+}

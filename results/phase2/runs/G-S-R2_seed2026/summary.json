@@ -1,0 +1,79 @@
+{
+ "name": "G-S-R2_seed2026",
+ "kind": "G",
+ "mode": "S",
+ "recipe": "R2",
+ "seed": 2026,
+ "params": 48803,
+ "epochs_run": 40,
+ "final_val_mean_ap": 0.6940882224174808,
+ "final_val_ap": {
+  "clean": {
+   "door_wood_knock": 0.6724587912087913,
+   "crying_baby": 0.719378306878307,
+   "clock_alarm": 0.9093537414965986
+  },
+  "10": {
+   "door_wood_knock": 0.6889204545454545,
+   "crying_baby": 0.5346688034188034,
+   "clock_alarm": 0.982142857142857
+  },
+  "5": {
+   "door_wood_knock": 0.625349476911977,
+   "crying_baby": 0.490091732979664,
+   "clock_alarm": 0.9999999999999998
+  },
+  "0": {
+   "door_wood_knock": 0.5534188034188035,
+   "crying_baby": 0.43244515900765895,
+   "clock_alarm": 0.9999999999999998
+  },
+  "-5": {
+   "door_wood_knock": 0.4408943691112809,
+   "crying_baby": 0.39394687188804833,
+   "clock_alarm": 0.9682539682539681
+  }
+ },
+ "max_val_mean_ap_info_only": 0.7015894271533398,
+ "minutes": 2.18542716105779,
+ "train_cfg": {
+  "lr": 0.001,
+  "batch": 32,
+  "pos_weight": 49.0,
+  "p_mixed": 0.75,
+  "tsr_lo": -5.0,
+  "tsr_hi": 15.0,
+  "speech_only_frac": 0.1,
+  "epochs": 40,
+  "schedule": "cosine",
+  "selection": "final epoch",
+  "augment": true
+ },
+ "aug_cfg": {
+  "time_shift": "circular, uniform over the 5 s clip",
+  "gain_db": 6.0,
+  "p_background": 0.3,
+  "background_db_below_mix": [
+   10.0,
+   30.0
+  ],
+  "background_classes": [
+   "rain",
+   "wind",
+   "vacuum_cleaner",
+   "washing_machine",
+   "engine",
+   "crackling_fire"
+  ],
+  "p_freq_mask": 0.5,
+  "freq_mask_bands": [
+   1,
+   2
+  ],
+  "freq_mask_width_bins": [
+   1,
+   8
+  ]
+ },
+ "status": "Phase 2, validation (final epoch, not selected)"
+}
