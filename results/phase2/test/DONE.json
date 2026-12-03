@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-03T15:11:00",
+ "freeze_commit": "9d26b0c5996de34b44fc90abec548e0cfa083b49",
+ "checkpoints": 40,
+ "configs": [
+  "M-S-R1",
+  "L-S-R1",
+  "P-S-R1",
+  "G-S-R1",
+  "M-S-R2",
+  "L-S-R2",
+  "P-S-R2",
+  "G-S-R2"
+ ],
+ "window_frames": 25
+}
