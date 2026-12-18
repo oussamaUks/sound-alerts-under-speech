@@ -2,9 +2,12 @@
 
 **Detecting household sounds under overlapping speech**
 
-Mohammed Amine Rourrou and Oussama Oukkassou
-Supervisor: Asmaa Mourhir
-CSC5354 Neural Networks, Al Akhawayn University in Ifrane
+| | |
+|---|---|
+| **Authors** | Mohammed Amine Rourrou<br>Oussama Oukkassou |
+| **Supervisor** | Asmaa Mourhir |
+| **Course** | CSC5354 – Neural Networks |
+| **University** | Al Akhawayn University in Ifrane, Morocco |
 
 ## Contents
 
