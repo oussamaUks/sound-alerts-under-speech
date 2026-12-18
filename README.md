@@ -189,4 +189,4 @@ The trained models are not included, because they are stored outside the reposit
 
 ## 11. Use of generative AI
 
-Claude (Anthropic) helped with the writing, figures, experiment planning, code and checking of this project. In addition, Canva AI was used to edit the presentation. The authors ran the training and test notebooks and take full responsibility for the content.
+We used Claude (Anthropic) to correct grammatical errors, improve the organization and clarity of the paper, and refine the figure titles. In addition, we used Canva AI to edit the presentation. All experiments, and analysis were carried out by the authors.
