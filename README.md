@@ -12,7 +12,7 @@ How much memory does a small, real-time sound detector need when speech is in th
 [![Explore the results](https://img.shields.io/badge/EXPLORE-THE_RESULTS-087E8B?style=for-the-badge)](#5-results)
 [![View the notebooks](https://img.shields.io/badge/VIEW-THE_NOTEBOOKS-ED8B00?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks)
 
-**Mohammed Amine Rourrou · Oussama Oukkassou**<br>
+**[Mohammed Amine Rourrou](https://github.com/MohammedAmineRourrou) · Oussama Oukkassou**<br>
 Supervised by **Asmaa Mourhir**<br>
 CSC5354 · Neural Networks · Al Akhawayn University in Ifrane, Morocco
 
