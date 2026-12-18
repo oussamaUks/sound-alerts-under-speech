@@ -80,7 +80,7 @@ We also compare two ways of training. **S** models hear clips mixed with speech,
 
 ## 4. Test protocol
 
-Results can be misleading if choices are changed after seeing the test. To avoid this, we fixed the hypotheses, the thresholds and the 30 trained models **before** the test, and then ran it only once. The complete rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). The commit that fixed them (`d9eba2c`) can be checked in the original Git history, which is kept under the tag [`original-history`](https://github.com/oussamaUks/sound-alerts-under-speech/commits/original-history).
+Results can be misleading if choices are changed after seeing the test. To avoid this, we fixed the hypotheses, the thresholds and the 30 trained models **before** the test, and then ran it only once. The complete rules are in the [frozen analysis plan](https://github.com/oussamaUks/sound-alerts-under-speech/blob/d9eba2c/ANALYSIS_PLAN.md). The commit that fixed them (`d9eba2c`) can be checked in the original Git history, which is kept under the tag [`original-history`](https://github.com/oussamaUks/sound-alerts-under-speech/commits/original-history).
 
 ![Six steps: train, validate, freeze, test once, measure and decide, followed by hypotheses H1 to H5](docs/images/3_protocol.png)
 
@@ -138,10 +138,8 @@ The project is organized so that each folder has one role:
 ├── stats/              Feature normalization statistics
 ├── results/            Saved tables: runs, analysis, frozen thresholds, test, extra tests
 ├── docs/
-│   ├── explainer/      Longer explanation of the project (LaTeX)
 │   ├── images/         Diagrams used in this README
 │   └── paper/          Final paper (PDF and Word)
-├── ANALYSIS_PLAN.md    Hypotheses and rules, fixed before the test
 └── requirements.txt    Python packages
 ```
 
@@ -165,8 +163,7 @@ This README gives an overview of the project. For more detail, the following doc
 | Document | What it explains |
 |---|---|
 | [Final paper (PDF)](docs/paper/Final_Paper.pdf) | The complete research paper, including the methods and findings |
-| [Analysis plan](ANALYSIS_PLAN.md) | The hypotheses, metrics and decision rules, which were fixed before the test |
-| [Project explainer](docs/explainer/explainer.tex) | A longer explanation of the project and its results (LaTeX source, with its [figures](docs/explainer/figs)) |
+| [Frozen analysis plan](https://github.com/oussamaUks/sound-alerts-under-speech/blob/d9eba2c/ANALYSIS_PLAN.md) | The hypotheses, metrics and decision rules, as fixed before the test |
 | [Notebooks](notebooks) | Each step of the experiment, with its explanation, code and saved outputs |
 | [Result tables](results) | The saved numbers behind the tables and the chart in this README |
 | [Diagrams](docs/images) | The data, model and protocol diagrams, as well as the results chart |
