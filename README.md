@@ -15,9 +15,10 @@ CSC5354 Neural Networks, Al Akhawayn University in Ifrane
 5. [Results](#5-results)
 6. [Limitations](#6-limitations)
 7. [Repository structure](#7-repository-structure)
-8. [Dataset](#8-dataset)
-9. [How to run the project](#9-how-to-run-the-project)
-10. [Use of generative AI](#10-use-of-generative-ai)
+8. [Documentation](#8-documentation)
+9. [Dataset](#9-dataset)
+10. [How to run the project](#10-how-to-run-the-project)
+11. [Use of generative AI](#11-use-of-generative-ai)
 
 ## 1. Introduction
 
@@ -138,7 +139,21 @@ The notebooks follow the order of the experiment, so it is best to read them fro
 | [06_test](notebooks/06_test.ipynb) | Runs the final test, only once |
 | [07_extra_tests](notebooks/07_extra_tests.ipynb) | Tests a new type of speech (MUSAN) and the role of Δ |
 
-## 8. Dataset
+## 8. Documentation
+
+This README gives an overview of the project. For more detail, the following documents are available, depending on what you want to know:
+
+| Document | What it explains |
+|---|---|
+| [Analysis plan](ANALYSIS_PLAN.md) | The hypotheses, metrics and decision rules, which were fixed before the test |
+| [Project explainer](docs/explainer/explainer.tex) | A longer explanation of the project and its results (LaTeX source, with its [figures](docs/explainer/figs)) |
+| [Notebooks](notebooks) | Each step of the experiment, with its explanation, code and saved outputs |
+| [Result tables](results) | The saved numbers behind the tables and the chart in this README |
+| [Diagrams](docs/images) | The data, model and protocol diagrams, as well as the results chart |
+
+To understand the project, we suggest reading this README first and then the analysis plan. After that, the notebooks show how each step was carried out, whereas the result tables allow the numbers to be checked.
+
+## 9. Dataset
 
 The audio files are too large for GitHub; they are therefore shared separately:
 
@@ -157,18 +172,18 @@ Dataset/
 
 Alternatively, the data can be downloaded from the original sources: [ESC-50](https://github.com/karolpiczak/ESC-50), [LibriSpeech](https://www.openslr.org/12) (dev-clean and test-clean) and [MUSAN](https://www.openslr.org/17) (`speech/us-gov`). In both cases, please follow their licenses.
 
-## 9. How to run the project
+## 10. How to run the project
 
 1. First, install Python 3.11 and the packages:
    ```
    pip install -r requirements.txt
    ```
-2. Next, download the dataset as explained in [section 8](#8-dataset).
+2. Next, download the dataset as explained in [section 9](#9-dataset).
 3. Then, open [src/config.py](src/config.py) and set `OUT` to a folder for the large files, such as the features, the trained models and the figures.
 4. Finally, open the project folder in VS Code and run the notebooks in order. If you use another Jupyter client, add the project folder to `PYTHONPATH` first, so that `src` can be imported.
 
 The trained models are not included, because they are stored outside the repository. They can be trained again with `03c_train_5seeds`, which took about 70 minutes on our GPU. However, a new training does not give exactly the same models. For this reason, `06_test` accepts only the original frozen models; moreover, it does not run again while `results/test/DONE.json` exists.
 
-## 10. Use of generative AI
+## 11. Use of generative AI
 
 Claude (Anthropic) helped with the writing, figures, experiment planning, code and checking of this project. In addition, Canva AI was used to edit the presentation. The authors ran the training and test notebooks and take full responsibility for the content.
