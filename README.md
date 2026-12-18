@@ -6,8 +6,6 @@ Mohammed Amine Rourrou and Oussama Oukkassou
 Supervisor: Asmaa Mourhir
 CSC5354 Neural Networks, Al Akhawayn University in Ifrane
 
-[Read the paper (PDF)](docs/paper/Final_Paper.pdf)
-
 ## Contents
 
 1. [Introduction](#1-introduction)
@@ -121,7 +119,6 @@ The project is organized so that each folder has one role:
 ├── stats/              Feature normalization statistics
 ├── results/            Saved tables: runs, analysis, frozen thresholds, test, extra tests
 ├── docs/
-│   ├── paper/          Final paper (PDF and Word)
 │   ├── explainer/      Longer explanation of the project (LaTeX)
 │   └── images/         Diagrams used in this README
 ├── ANALYSIS_PLAN.md    Hypotheses and rules, fixed before the test
