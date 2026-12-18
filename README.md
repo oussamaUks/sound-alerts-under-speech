@@ -22,17 +22,7 @@ CSC5354 · Neural Networks · Al Akhawayn University in Ifrane, Morocco
 
 ### From sound to alert
 
-```mermaid
-flowchart LR
-    A["🎙️ Audio mixture<br/>Household sound + speech"] --> B["🧠 Sound detector<br/>Causal CNN + optional memory"]
-    B --> C["🔔 Predicted alert<br/>Knock · baby cry · alarm"]
-    classDef audio fill:#e8f4ff,stroke:#3282b8,color:#142d4e
-    classDef detector fill:#eeeaff,stroke:#6c63ff,color:#30245d
-    classDef alert fill:#e4f8f2,stroke:#078a70,color:#12493d
-    class A audio
-    class B detector
-    class C alert
-```
+![Project overview: household sound and speech are mixed, processed by a causal sound detector, and used to predict an alert for a knock, baby cry, or alarm.](docs/images/project_overview.png)
 
 > **The finding:** Memory helped on average, but not consistently across all training runs. Mamba's selective memory did not outperform a plain state-space model in this setting.
 
