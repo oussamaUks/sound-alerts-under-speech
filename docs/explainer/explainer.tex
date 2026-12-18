@@ -1,0 +1,666 @@
+% Project explainer: Sound alerts under speech (CSC5354)
+% Compile with: pdflatex explainer.tex (twice), or tectonic explainer.tex, or upload the folder to Overleaf.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{ink}{HTML}{161A2E}
+\definecolor{cobalt}{HTML}{2B50C8}
+\definecolor{burnt}{HTML}{E0602F}
+\definecolor{softblue}{HTML}{DEE4F6}
+\definecolor{softorange}{HTML}{F7E0D4}
+\definecolor{paper}{HTML}{F4F1EA}
+\definecolor{grey}{HTML}{9AA3BC}
+
+\newtcolorbox{simple}[1][In simple words]{colback=softblue,colframe=cobalt,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{keyres}[1][Key result]{colback=softorange,colframe=burnt,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+
+\tikzset{
+  blk/.style={draw=ink!70, rounded corners=3pt, fill=#1, align=center, minimum height=1.05cm, text width=2.35cm, font=\small},
+  blk/.default=white,
+  arr/.style={-{Stealth[length=2.4mm]}, thick, ink},
+  shp/.style={font=\scriptsize\ttfamily, text=cobalt},
+}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{Hearing Alerts in a Noisy Home}\\[4pt]
+\large Detecting door knocks, crying babies and alarms under speech\\ with causal CNN + memory models\\[6pt]
+\normalsize A step-by-step explanation of the whole project (CSC5354 Neural Networks)}
+\author{[Your name] \& Amine [surname]}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{The big picture}
+
+\textbf{The question.} Can a \emph{small} neural network that runs \emph{live} detect three important home
+sounds --- a \textbf{door knock}, a \textbf{crying baby} and a \textbf{clock alarm} --- while people are
+\textbf{talking}? And which kind of \emph{memory} inside the network helps most?
+
+\textbf{Why it matters.} Deaf and hard-of-hearing people need a device that hears for them. In a real home,
+important sounds often happen while someone is speaking, which is exactly when they are hardest to detect.
+
+\textbf{The whole project in one picture.} Figure~\ref{fig:roadmap} shows every step we did, in order.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.45cm]
+\node[blk=softblue] (s1) {\textbf{1--4} Data\\ splits};
+\node[blk=softblue, right=of s1] (s2) {\textbf{5} Mixing\\ sound + speech};
+\node[blk=softblue, right=of s2] (s3) {\textbf{6} Log-mel\\ features};
+\node[blk=softblue, right=of s3] (s4) {\textbf{7} Fixed\\ validation set};
+\node[blk=softorange, below=0.9cm of s4] (s5) {\textbf{8--9} Models\\ P, G, L, M};
+\node[blk=softorange, left=of s5] (s6) {\textbf{10, 14} Train\\ 30 runs};
+\node[blk=softorange, left=of s6] (s7) {\textbf{11--12} Analysis\\ on validation};
+\node[blk=softorange, left=of s7] (s8) {\textbf{15} Freeze\\ the plan};
+\node[blk=paper, below=0.9cm of s8] (s9) {\textbf{16} Test\\ \emph{once}};
+\node[blk=paper, right=of s9] (s10) {\textbf{17} Extra\\ tests};
+\node[blk=paper, right=of s10] (s11) {\textbf{18--20} Verdicts,\\ report};
+\draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3); \draw[arr] (s3)--(s4); \draw[arr] (s4)--(s5);
+\draw[arr] (s5)--(s6); \draw[arr] (s6)--(s7); \draw[arr] (s7)--(s8); \draw[arr] (s8)--(s9);
+\draw[arr] (s9)--(s10); \draw[arr] (s10)--(s11);
+\end{tikzpicture}
+\caption{Project roadmap. Blue: data. Orange: models and training. Beige: test and conclusions.}
+\label{fig:roadmap}
+\end{figure}
+
+\textbf{The five hypotheses} (written before any testing):
+\begin{itemize}
+\item \textbf{H1} --- a model with memory (G, L, M) beats the memory-less baseline P under speech.
+\item \textbf{H2} --- Mamba (M) beats the plain state-space model (L) under speech, but not on clean audio. \emph{(Key hypothesis.)}
+\item \textbf{H3} --- in live use, alerts fire within about 1 second of the sound.
+\item \textbf{H4} --- Mamba's step size $\Delta$ is higher on target-sound frames than on speech frames.
+\item \textbf{H5} --- training with speech (S) beats training on clean audio only (O), and O raises more false alerts on speech.
+\end{itemize}
+
+\begin{simple}
+We build one detector with a swappable ``memory'' part, train it in a fair way, freeze every choice,
+and test it \emph{once} on data it has never seen. Then we check each hypothesis with rules fixed in advance.
+\end{simple}
+
+%=====================================================================
+\section{Data (Steps 1--4)}
+
+\subsection{Target sounds: ESC-50}
+ESC-50 has 2{,}000 clips of 5 seconds, 50 classes (40 clips each), already divided into 5 \emph{folds}.
+Our 3 targets are \texttt{door\_wood\_knock}, \texttt{crying\_baby} and \texttt{clock\_alarm}; the other 47 classes
+are \emph{negatives} (sounds that must \emph{not} raise an alert).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Partition & Folds & Clips & Clips per target (knock / baby / alarm) \\
+\midrule
+Train & 1, 2, 3 & 1{,}200 & 24 / 24 / 24 \\
+Validation & 4 & 398 & 8 / 8 / 7 \\
+Test & 5 & 400 & 8 / 8 / 8 \\
+\bottomrule
+\end{tabular}
+\caption{ESC-50 split. Two validation clips were removed because they were cut from the same original
+recording as a test clip (this would leak test information).}
+\end{table}
+
+\subsection{Speech: LibriSpeech}
+LibriSpeech contains people reading books aloud. We split it \textbf{by speaker} so that no voice appears in two partitions:
+30 speakers for training and 10 for validation (from \texttt{dev-clean}, balanced female/male), and all 40 speakers
+of \texttt{test-clean} for the test.
+
+\begin{simple}
+Splitting by speaker and by original recording prevents \emph{leakage}: the test must contain only voices and
+recordings the model has never heard, otherwise the scores would be too optimistic.
+\end{simple}
+
+%=====================================================================
+\section{Mixing a sound with speech (Step 5)}
+
+We control how loud the target is compared with the speech using the \textbf{target-to-speech ratio (TSR)}, in decibels:
+\[
+\mathrm{TSR} = 10\log_{10}\frac{P_\text{target}}{P_\text{speech}},
+\]
+where $P$ is the average power measured only on \emph{active} 20\,ms frames (frames within 20\,dB of the loudest
+frame), so silent parts do not count. To reach a chosen TSR we scale the speech by a gain
+\[
+g = \sqrt{\frac{P_\text{target}}{P_\text{speech}\;10^{\mathrm{TSR}/10}}}, \qquad
+\text{mixture} = \text{target} + g\cdot\text{speech}.
+\]
+If the mixture would clip, both parts are scaled down together (the TSR does not change).
+We use five conditions: \textbf{clean} (no speech), \textbf{+10, +5, 0} and \textbf{$-$5 dB}.
+
+\begin{simple}
+TSR $=0$\,dB means the sound and the speech are equally loud. At $-5$\,dB the speech is \emph{louder} than the
+sound we want to detect --- this is the hardest condition.
+\end{simple}
+
+%=====================================================================
+\section{Features: causal log-mel spectrogram (Step 6)}
+
+A neural network does not read raw audio well, so each 5\,s clip (16\,kHz, 80{,}000 samples) is turned into a
+\textbf{log-mel spectrogram}: an image of \emph{frequency} (64 mel bands, 50--8000\,Hz) against \emph{time}
+(a new column every 20\,ms). Settings: FFT size 1024, window 640 samples (40\,ms), hop 320 samples (20\,ms).
+
+\textbf{Causal:} the signal is padded only on the \emph{left}, so the column at time $t$ uses audio up to $t$ only.
+This gives an image of size $64 \times 251$. We take $\log(\cdot + 10^{-6})$ and normalise each band with a mean and
+standard deviation measured on training data.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figs/logmel_knock_tsr.png}
+\caption{Log-mel spectrograms of the same knock at different TSRs. As speech gets louder, the knock's short vertical
+stripes are buried under the speech harmonics.}
+\end{figure}
+
+%=====================================================================
+\section{The fixed validation set (Step 7)}
+
+To compare models fairly we built one \textbf{fixed} validation set: each of the 398 validation clips at all 5
+conditions, with the \emph{same} speech segment reused at every TSR (so the conditions are \emph{paired}),
+plus 200 speech-only clips: $398\times5+200 = 2{,}190$ items. Every item has its own random seed, so the set can
+be rebuilt exactly. The test set (Step 16) was built in the same way: $400\times5+200=2{,}200$ items.
+
+%=====================================================================
+\section{Model architecture (Steps 8--9)}
+
+All four models share the same body; only the \textbf{memory block} changes. Figure~\ref{fig:arch} shows the full
+pipeline with the tensor shape after each stage.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.35cm and 0.42cm]
+\node[blk] (a) {Waveform\\16 kHz, 5 s};
+\node[shp, below=0.05cm of a] {1$\times$80000};
+\node[blk, right=of a] (b) {Log-mel\\64 bands};
+\node[shp, below=0.05cm of b] {1$\times$64$\times$251};
+\node[blk, right=of b] (c) {Conv block 1\\16 filters};
+\node[shp, below=0.05cm of c] {16$\times$32$\times$125};
+\node[blk, right=of c] (d) {Conv block 2\\32 filters};
+\node[shp, below=0.05cm of d] {32$\times$16$\times$62};
+\node[blk, below=1.25cm of d] (e) {Conv block 3\\64 filters};
+\node[shp, below=0.05cm of e] {64$\times$8$\times$62};
+\node[blk, left=of e] (f) {Mean over\\frequency};
+\node[shp, below=0.05cm of f] {62$\times$64};
+\node[blk=softorange, left=of f] (g) {\textbf{Memory}\\P / G / L / M};
+\node[shp, below=0.05cm of g] {62$\times$64};
+\node[blk, left=of g] (h) {Linear head\\64$\to$3};
+\node[shp, below=0.05cm of h] {62$\times$3};
+\node[blk=softblue, below=1.25cm of h] (i) {Log-mean-exp\\over time};
+\node[shp, below=0.05cm of i] {3 clip scores};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\draw[arr] (e)--(f); \draw[arr] (f)--(g); \draw[arr] (g)--(h); \draw[arr] (h)--(i);
+\end{tikzpicture}
+\caption{Full architecture. Shapes are channels $\times$ frequency $\times$ time for the CNN, then time $\times$ features.
+62 output frames = one every 80\,ms over 5\,s. Only the orange block differs between P, G, L and M.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{The causal CNN front end}
+Each of the 3 conv blocks does: \textbf{pad} (2 frames on the left in time, 1 above and below in frequency)
+$\to$ \textbf{3$\times$3 convolution} $\to$ \textbf{BatchNorm} $\to$ \textbf{ReLU} $\to$ \textbf{MaxPool}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.3cm and 0.35cm]
+\node[blk, text width=1.6cm] (p) {Pad\\time: 2 left};
+\node[blk, text width=1.6cm, right=of p] (c) {Conv\\3$\times$3};
+\node[blk, text width=1.6cm, right=of c] (b) {Batch\\Norm};
+\node[blk, text width=1.6cm, right=of b] (r) {ReLU};
+\node[blk=softorange, text width=1.6cm, right=of r] (m) {MaxPool};
+\draw[arr] (p)--(c); \draw[arr] (c)--(b); \draw[arr] (b)--(r); \draw[arr] (r)--(m);
+\end{tikzpicture}
+
+\vspace{6pt}
+\begin{tikzpicture}[x=0.75cm,y=0.75cm]
+\foreach \i in {0,1} \foreach \j in {0,1,2} \draw[dashed, grey, rounded corners=1pt] (\i,\j) rectangle ++(0.85,0.85);
+\foreach \i in {2,...,7} \foreach \j in {0,1,2} \fill[softblue, rounded corners=1pt] (\i,\j) rectangle ++(0.85,0.85);
+\foreach \j in {0,1,2} \fill[softorange, rounded corners=1pt] (7,\j) rectangle ++(0.85,0.85);
+\foreach \i in {8,...,11} \foreach \j in {0,1,2} \fill[gray!25, rounded corners=1pt] (\i,\j) rectangle ++(0.85,0.85);
+\draw[burnt, very thick, rounded corners=3pt] (4.9,-0.1) rectangle (7.95,2.95);
+\node[font=\scriptsize] at (0.9,-0.5) {padding};
+\node[font=\scriptsize, text=cobalt] at (4.5,-0.5) {past frames};
+\node[font=\scriptsize, text=burnt] at (7.4,-0.5) {now};
+\node[font=\scriptsize] at (10,-0.5) {future: never used};
+\node[font=\scriptsize, rotate=90] at (-0.5,1.4) {frequency};
+\end{tikzpicture}
+\caption{Top: one conv block. Bottom: causal padding in time. The $3\times3$ kernel (orange frame) at the current
+frame covers the current frame and the 2 before it, never the future.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccc}
+\toprule
+Block & Filters & Pool (freq $\times$ time) & Output \\
+\midrule
+1 & 1 $\to$ 16 & 2 $\times$ 2 & 16 $\times$ 32 $\times$ 125 \\
+2 & 16 $\to$ 32 & 2 $\times$ 2 & 32 $\times$ 16 $\times$ 62 \\
+3 & 32 $\to$ 64 & 2 $\times$ 1 & 64 $\times$ 8 $\times$ 62 \\
+\bottomrule
+\end{tabular}
+\caption{The three conv blocks (23{,}520 parameters in total). Time is pooled by 4 overall: one output every 80\,ms.}
+\end{table}
+
+After block 3 we average the 8 frequency bins, which gives a sequence $h$ of 62 vectors of size 64.
+
+\subsection{The residual memory slot, the head and the pooling}
+The memory block sits in a \textbf{residual} slot:
+\[
+h' = h + \mathrm{Block}\big(\mathrm{LayerNorm}(h)\big).
+\]
+The block only learns a \emph{correction} to $h$, which keeps training stable. A linear head maps each frame to
+3 scores $s_t \in \mathbb{R}^3$ (knock, baby, alarm). The clip score is the \textbf{log-mean-exp} over the 62 frames:
+\[
+s_\text{clip} = \log\Big(\frac{1}{T}\sum_{t=1}^{T} e^{\,s_t}\Big),
+\]
+a ``soft maximum'': one strong frame (for example a knock) is enough to raise the clip score.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.6cm]
+\node[blk] (h) {$h$\\ \scriptsize 62$\times$64};
+\node[blk, right=of h, yshift=-1.0cm] (ln) {LayerNorm};
+\node[blk=softorange, right=of ln] (bk) {Memory block\\P / G / L / M};
+\node[circle, draw=ink, thick, fill=softblue, right=0.6cm of bk, yshift=1.0cm, inner sep=1pt] (plus) {$+$};
+\node[blk, right=of plus] (hd) {Linear head\\64$\to$3};
+\node[blk=softblue, right=of hd] (lme) {Log-mean-exp\\$\to$ 3 scores};
+\draw[arr] (h.south) |- (ln.west);
+\draw[arr] (ln)--(bk);
+\draw[arr] (bk.east) -| (plus.south);
+\draw[arr] (h.east) -- (plus.west) node[midway, above, font=\scriptsize, text=cobalt] {skip connection};
+\draw[arr] (plus)--(hd); \draw[arr] (hd)--(lme);
+\end{tikzpicture}
+\caption{Residual wrapper around the memory block, then the frame head and the pooling.}
+\end{figure}
+
+\subsection{The four memory blocks}
+
+\paragraph{P --- per-frame MLP (baseline, no memory).}
+The same MLP is applied to each frame \emph{independently}: $64 \to 112 \to 112 \to 64$ with ReLU. Nothing is
+passed between frames, so P cannot remember anything. It answers the question ``does memory help at all?''
+
+\paragraph{G --- GRU (recurrent memory).}
+A gated recurrent unit carries a hidden state from frame to frame:
+\begin{align*}
+z_t &= \sigma(W_z x_t + U_z h_{t-1}) && \text{update gate: how much to renew}\\
+r_t &= \sigma(W_r x_t + U_r h_{t-1}) && \text{reset gate: how much of the past to use}\\
+\tilde h_t &= \tanh\big(W x_t + U (r_t \odot h_{t-1})\big)\\
+h_t &= (1-z_t)\odot h_{t-1} + z_t \odot \tilde h_t .
+\end{align*}
+Input and hidden size are 64. It only reads past frames, so it is causal.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.15cm]
+\node[font=\small\bfseries] at (-1.2,0.4) {P};
+\foreach \i in {0,...,5} {\node[draw=cobalt, fill=softblue, rounded corners=2pt, minimum width=0.8cm, minimum height=0.6cm] (p\i) at (\i,0.4) {}; \draw[arr] (\i,-0.25)--(p\i.south);}
+\node[font=\small\bfseries] at (-1.2,-1.4) {G};
+\foreach \i in {0,...,5} {\node[draw=cobalt, fill=softblue, rounded corners=2pt, minimum width=0.8cm, minimum height=0.6cm] (g\i) at (\i,-1.4) {}; \draw[arr] (\i,-2.05)--(g\i.south);}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5} \draw[-{Stealth}, thick, burnt] (g\i.east)--(g\j.west);
+\node[font=\scriptsize, anchor=west] at (6.6,0.4) {each frame alone};
+\node[font=\scriptsize, anchor=west, text=burnt] at (6.6,-1.4) {memory flows forward};
+\end{tikzpicture}
+\caption{P treats each 80\,ms frame alone; G passes a hidden state (orange) from frame to frame.}
+\end{figure}
+
+\paragraph{L and M --- state-space models (Mamba-style block).}
+L and M use \emph{the same} block (Figure~\ref{fig:ssm}). The input (64) is projected to two branches of size
+$E=112$: $u$ and a gate $z$. The branch $u$ goes through a short causal depthwise convolution (kernel 4) and
+SiLU, then the \textbf{state-space scan}, which keeps $N=16$ states per channel:
+\[
+x_t = \exp(\Delta_t A)\, x_{t-1} + \Delta_t\, B_t\, u_t, \qquad
+y_t = C_t\, x_t + D\, u_t .
+\]
+The output is gated by $\mathrm{SiLU}(z)$ and projected back to 64.
+
+\begin{itemize}
+\item $A$ (negative, learned) sets how fast each state forgets.
+\item $\Delta_t$ is the \textbf{step size}: large $\Delta$ $\Rightarrow$ take in the new frame; small $\Delta$ $\Rightarrow$ keep the memory.
+\item $B_t$ decides how the input enters the state; $C_t$ how the state is read out.
+\end{itemize}
+
+\textbf{The one switch:}
+\begin{itemize}
+\item \textbf{L (not selective):} $\Delta$, $B$, $C$ are \emph{learned constants} --- the same rule at every frame, speech or knock.
+\item \textbf{M (selective, Mamba):} $\Delta_t$, $B_t$, $C_t$ are \emph{computed from the current frame}:
+a projection of $u_t$ gives a rank-4 vector that is expanded to 112 channels and passed through softplus for $\Delta_t$,
+and 16 values each for $B_t$ and $C_t$. So M can, in principle, \emph{choose} what to remember.
+This costs only 896 extra parameters.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.4cm and 0.45cm]
+\node[blk, text width=1.7cm] (in) {Input\\64};
+\node[blk, text width=1.9cm, right=of in] (ip) {In-proj\\64$\to$2$\times$112};
+\node[blk, text width=1.9cm, right=of ip, yshift=0.8cm] (cv) {Causal conv\\k=4, SiLU};
+\node[blk=softorange, text width=1.9cm, right=of cv] (sc) {\textbf{SSM scan}\\16 states};
+\node[blk, text width=1.6cm, right=of sc, yshift=-0.8cm] (gt) {$\times$ SiLU($z$)\\gate};
+\node[blk, text width=1.8cm, right=of gt] (op) {Out-proj\\112$\to$64};
+\node[blk=softblue, text width=2.6cm, above=0.7cm of sc] (sel) {M only: $\Delta_t, B_t, C_t$\\from $u_t$};
+\draw[arr] (in)--(ip);
+\draw[arr] (ip.east) -- ++(0.2,0) |- (cv.west) node[pos=0.75, above, font=\scriptsize] {$u$};
+\draw[arr] (cv)--(sc);
+\draw[arr] (sc.east) -| (gt.north);
+\draw[arr] (ip.east) -- (gt.west) node[pos=0.5, below, font=\scriptsize] {$z$};
+\draw[arr] (gt)--(op);
+\draw[arr, dashed, cobalt] (cv.north) |- (sel.west);
+\draw[arr, dashed, cobalt] (sel)--(sc);
+\end{tikzpicture}
+\caption{The block shared by L and M. The dashed blue path exists only in M: it makes $\Delta$, $B$, $C$ depend on the
+current frame (``selective''). In L they are constants.}
+\label{fig:ssm}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llr}
+\toprule
+Model & Memory block & Parameters (whole model) \\
+\midrule
+P & per-frame MLP (64$\to$112$\to$112$\to$64) & 51{,}011 \\
+G & GRU, 64 $\to$ 64 & 48{,}803 \\
+L & SSM, constant $\Delta,B,C$ (E=112, N=16) & 51{,}795 \\
+M & Mamba, selective $\Delta_t,B_t,C_t$ & 52{,}691 \\
+\bottomrule
+\end{tabular}
+\caption{All models have about the same size (the CNN front end is 23{,}520 of these), so the comparison is fair.}
+\end{table}
+
+\subsection{Checks before training (Step 9)}
+\begin{itemize}
+\item \textbf{Causality test:} we changed the input from frame 120 onwards; no output frame that only sees earlier input changed
+(the first changed output frame was 30, exactly as expected from the $\times 4$ pooling).
+\item \textbf{Overfit test:} each model can learn a small batch perfectly, which proves the code can learn.
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figs/overfit_test.png}
+\caption{Overfit test: the loss of every model goes to almost zero on a tiny batch. This only checks that the code works;
+it says nothing about real accuracy.}
+\end{figure}
+
+%=====================================================================
+\section{Training (Steps 10 and 14)}
+
+\subsection{Two training recipes}
+\begin{itemize}
+\item \textbf{S (with speech):} each epoch, 75\% of the 1{,}200 training clips are mixed with a random training speaker at a
+random TSR between $-5$ and $+15$\,dB, the rest stay clean, and 10\% extra speech-only clips (no target) are added.
+New mixtures are drawn every epoch, so the model never sees exactly the same example twice.
+\item \textbf{O (clean only):} clean clips only; the model never hears speech in training.
+\end{itemize}
+This gives 6 conditions: P-S, G-S, L-S, M-S, P-O, M-O.
+
+\subsection{Loss and optimiser}
+Each clip has 3 binary labels. Targets are rare (24 of 1{,}200 clips each), so we use a \textbf{weighted binary
+cross-entropy} with positive weight $w=49$:
+\[
+\mathcal{L} = -\big[\, w\, y \log \sigma(s) + (1-y)\log(1-\sigma(s)) \,\big],
+\]
+averaged over clips and targets. Optimiser: Adam, learning rate 0.001, batch 32, at most 60 epochs.
+
+\subsection{Choosing the best epoch}
+After every epoch we compute the \textbf{validation mean AP}: the macro-AP (mean over the 3 sounds) averaged over the
+5 conditions. We keep the epoch with the best value and stop if there is no improvement for 10 epochs (early stopping).
+
+\subsection{Five seeds}
+Results change from one random seed to another, so every condition was trained with \textbf{5 seeds} (2026--2030):
+$6\times5 = 30$ runs, about 70 minutes on a laptop GPU (RTX 3050). We also found that GPU training is not exactly
+repeatable: retraining the \emph{same} seed changed validation AP by up to about 0.1. This is why several seeds
+and \emph{paired} comparisons matter.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/training_curves_5seeds.png}
+\caption{Training curves for the 30 runs: training loss (top) and validation mean AP (bottom), one line per seed.}
+\end{figure}
+
+\begin{simple}
+Training shows the model thousands of new mixtures, nudges its weights to reduce the loss, and keeps the version that
+does best on validation data. Repeating everything with 5 seeds tells us how much of a difference is real and how
+much is luck.
+\end{simple}
+
+%=====================================================================
+\section{How we measure (Steps 11--12)}
+
+\subsection{Average precision (AP)}
+For one sound, the model gives every clip a score. We sort the clips from highest to lowest score. \textbf{AP} is the
+average of the precision measured at the position of each true positive. AP $=1$ means every real knock is ranked
+above every other clip; random guessing gives AP $\approx$ (share of positives) $= 8/400 = 0.02$.
+\textbf{Macro-AP} is the mean AP over knock, baby and alarm.
+
+\textit{Example.} If the ranking is \emph{knock, door creak, knock, cat, \dots}, precision is $1/1$ at the first knock and
+$2/3$ at the second, so (with only these two positives) AP $=(1+0.67)/2 = 0.83$.
+
+\subsection{Thresholds for alerts}
+AP needs no threshold, but a real device must decide yes/no. For each run and each sound we chose, on validation
+clips, the score threshold that gives the best \textbf{F1} (balance of precision and recall). With these thresholds we
+count recall, false alerts on speech-only clips (and per hour of speech), and false alerts on look-alike sounds
+(door creak, footsteps, cat, laughing, clock tick).
+
+\subsection{Live streaming scenes}
+To mimic a real device we built \textbf{10-second scenes}: speech everywhere, with one target clip inserted at a random
+time between 2 and 5\,s (TSR +10, 0, $-5$\,dB), plus speech-only scenes. The causal model runs over the whole scene.
+The live score at each moment is the log-mean-exp of the frame scores over the \textbf{last $W$ seconds}; an alert fires
+when it crosses the threshold. We measure: detected or not, \textbf{delay} after the sound starts, early false alerts
+before the sound, and false alerts per hour of speech.
+
+\textbf{Choosing the window.} On validation we compared windows of 1, 2 and 5 seconds. A long window dilutes a short
+knock with seconds of speech (slow alerts); a very short one fires on speech (more false alarms). We chose
+\textbf{2 seconds}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/streaming_window_comparison.png}
+\caption{Validation comparison of streaming windows at 0\,dB: detection, median delay and false alerts per hour.}
+\end{figure}
+
+%=====================================================================
+\section{Freezing the plan and testing once (Steps 15--16)}
+
+Before touching the test set we wrote down every choice in \texttt{ANALYSIS\_PLAN.md}: the 30 checkpoints (each identified
+by a SHA-256 fingerprint), the threshold rule and values, the 2\,s window, the metrics and the exact rule for each
+hypothesis. We committed it to Git (\textbf{freeze commit} \texttt{d9eba2c}). Only then did we build the test set
+(ESC-50 fold 5 + 40 test-clean speakers, 2{,}200 items) and evaluate all 30 models \textbf{once}.
+
+\begin{simple}
+Like an exam: we studied on training data, practised on validation data, then sealed our answers before opening the
+real exam. Because nothing could be changed after seeing the test, the test numbers are honest.
+\end{simple}
+
+\textbf{Rule for a hypothesis.} For each seed we compute the difference A $-$ B (same seed). A hypothesis is
+\textbf{supported} only if all 5 differences have the expected sign \emph{and} $|\text{mean}| > \text{std}$.
+Consistent but opposite is \textbf{reversed}; anything else is \textbf{not supported / unclear}.
+
+%=====================================================================
+\section{Results on the test set}
+
+\subsection{Accuracy at each TSR}
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Model & clean & +10 dB & +5 dB & 0 dB & $-5$ dB & overall \\
+\midrule
+P-S & 0.616 & 0.562 & 0.525 & 0.493 & 0.436 & 0.526 \\
+G-S & 0.680 & 0.634 & 0.605 & 0.554 & \textbf{0.499} & 0.594 \\
+L-S & 0.679 & 0.628 & 0.588 & 0.555 & 0.483 & 0.587 \\
+M-S & 0.693 & 0.633 & 0.604 & \textbf{0.560} & 0.490 & \textbf{0.596} \\
+P-O & 0.662 & 0.573 & 0.508 & 0.446 & 0.389 & 0.516 \\
+M-O & \textbf{0.769} & 0.577 & 0.494 & 0.445 & 0.377 & 0.533 \\
+\bottomrule
+\end{tabular}
+\caption{Test macro-AP, mean over 5 seeds (std across seeds 0.03--0.10). Chance level is about 0.02.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/test_macroap.pdf}
+\caption{Test macro-AP vs TSR. Solid: trained with speech; dashed: clean only. Bands: $\pm$ std over seeds.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/test_per_sound.pdf}
+\caption{AP per sound. Knocks suffer most from speech; the crying baby is hard everywhere; the alarm barely changes.}
+\end{figure}
+
+\begin{keyres}
+\begin{itemize}
+\item Every model gets worse as speech gets louder.
+\item The memory models trained with speech (G-S, L-S, M-S) are on top under speech ($\approx 0.55$ at 0\,dB) vs P-S ($0.49$).
+\item M-S and L-S are practically equal: Mamba gives no clear advantage.
+\item M-O is best on clean audio (0.77) but worst at $-5$\,dB (0.38): without speech in training, it breaks.
+\item The alarm is easy (AP $\approx 0.85$ everywhere); the knock drops to $\approx 0.25$ at $-5$\,dB; the baby is hard (0.2--0.5).
+\end{itemize}
+\end{keyres}
+
+\subsection{Hypotheses}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{0.6cm}p{5.6cm}p{2.3cm}p{5.2cm}}
+\toprule
+& Hypothesis & Verdict & Evidence (test, 5 seeds) \\
+\midrule
+H1 & Memory beats P under speech & not supported & +0.05 to +0.07 AP on average, not in every seed \\
+H2 & M beats L under speech, not on clean & not supported & M $-$ L $\approx +0.005$ at 0 and $-5$\,dB \\
+H3 & Alerts within about 1 s & supported & median delay 0.85\,s (M-S, 0\,dB) \\
+H4 & $\Delta$ higher on target than speech & not supported & $\Delta$ ratio 0.97--1.05 across seeds \\
+H5 & Speech training beats clean & partly & M-S $>$ M-O at $-5$\,dB in all seeds (+0.11) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/hypotheses_paired.pdf}
+\caption{Paired differences per seed (grey) and their mean (orange). A hypothesis is supported only when all grey points are
+on the expected side of zero and the spread is small.}
+\end{figure}
+
+\subsection{Live alerts}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/test_streaming.pdf}
+\caption{Test streaming scenes (2\,s window): share of sounds detected, median delay, and false alerts per hour of speech.}
+\end{figure}
+Alerts are fast (median about 0.85\,s for M-S at 0\,dB), but about half of the sounds are missed at 0\,dB, and there is a
+trade-off: P-S detects the most but raises about 50 false alerts per hour of speech; G-S raises only about 6.
+Cats and creaking doors are the most common false triggers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/streaming_examples_M-S.png}
+\caption{Example live scenes (validation) for M-S: spectrogram, knock score vs threshold, and the mean $\Delta$ over time.}
+\end{figure}
+
+\subsection{Validation vs test}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figs/val_vs_test.pdf}
+\caption{Every model scores lower on the test than on validation. With only 8 test clips per sound, AP moves a lot;
+the validation leader P-S became the weakest speech-trained model on test --- exactly why the freeze matters.}
+\end{figure}
+
+%=====================================================================
+\section{Extra tests (Step 17)}
+
+\subsection{A new kind of speech: MUSAN}
+We mixed the same 400 test clips with US-government speeches from MUSAN (other voices, microphones and rooms, never used
+in training). Every model lost a further 0.03--0.08 macro-AP at 0 and $-5$\,dB; the clean-trained M-O lost most.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/extra_musan_vs_librispeech.png}
+\caption{Test clips with LibriSpeech speech (left) vs MUSAN speech (right).}
+\end{figure}
+
+\subsection{Breaking Mamba's selectivity on purpose}
+At test time we replaced M-S's $\Delta_t$ by (a) its average over time, or (b) a random shuffle over time. If Mamba really
+used its selectivity, the score should fall, more under speech than on clean audio. It changed by at most about $\pm 0.03$
+with no consistent pattern: \textbf{the trained Mamba does not really use its selective mechanism here}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{figs/extra_delta_intervention.png}
+\caption{M-S test macro-AP with normal, averaged and shuffled $\Delta$: the three curves almost overlap.}
+\end{figure}
+
+%=====================================================================
+\section{Discussion and conclusion}
+
+\subsection{Why did Mamba not help?}
+\begin{enumerate}
+\item \textbf{Short sequences:} a clip is only 62 frames; Mamba's advantages are reported on sequences thousands of steps long.
+\item \textbf{Little data:} 24 training clips per sound are too few to learn \emph{when} to be selective.
+\item \textbf{Noisy evaluation:} 8 test clips per sound make AP coarse.
+\item \textbf{Training luck:} seed-to-seed spread is as large as the differences between models.
+\end{enumerate}
+
+\subsection{Are the results bad?}
+Not for this setting. Random guessing gives AP $\approx 0.02$; the best models reach $\approx 0.56$ at 0\,dB (speech as loud
+as the sound) and $\approx 0.85$ for alarms. The task is deliberately hard: loud speech, tiny models, little data,
+and a strict metric.
+
+\subsection{Conclusion}
+\begin{keyres}[Take-aways]
+\begin{itemize}
+\item \textbf{Train with speech:} clean-only models collapse when speech is loud.
+\item \textbf{Memory helps a little} on average (G, L, M about +0.06 AP over P), but not reliably across seeds.
+\item \textbf{Mamba's selectivity adds nothing} on this short, data-poor task --- shown both by the comparison (H2) and by
+breaking $\Delta$ on purpose.
+\item \textbf{Live alerts are possible:} causal models alert in under a second.
+\end{itemize}
+\end{keyres}
+
+\textbf{Limitations:} small dataset (ESC-50 clips are not real homes), only speech as interference, only 8 test clips per
+sound and condition, and no evaluation with deaf or hard-of-hearing users.
+
+\textbf{Future work:} more data (for example FSD50K) or a pretrained audio encoder, longer audio streams where Mamba may help,
+a smoothing rule against false alarms, and tests with real users.
+
+%=====================================================================
+\appendix
+\section{Glossary}
+\begin{description}[style=nextline]
+\item[AP (average precision)] How well a ranking puts true positives first; 1 is perfect, about 0.02 is random here.
+\item[Causal] Uses only the past and present, never the future; needed for live use.
+\item[Epoch] One pass over the training data.
+\item[Early stopping] Stop training when validation stops improving; keep the best epoch.
+\item[Leakage] When test information sneaks into training or model choice; makes results look better than they are.
+\item[Log-mel spectrogram] Time--frequency image of sound on a perceptual (mel) frequency scale, in log scale.
+\item[Residual connection] Adding a block's input to its output, so the block learns a correction.
+\item[Seed] The starting point of the random number generator; different seeds give different trained models.
+\item[State-space model (SSM)] A memory that updates a hidden state with a linear rule at each step.
+\item[Selective (Mamba)] An SSM whose update rule ($\Delta$, $B$, $C$) depends on the current input.
+\item[TSR] Target-to-speech ratio in dB; lower means louder speech.
+\end{description}
+
+\section{Where things are in the repository}
+\begin{itemize}
+\item \texttt{src/} --- shared code (data, features, models, training, analysis).
+\item \texttt{01\_data} \dots\ \texttt{07\_extra\_tests} notebooks --- one per stage, in order.
+\item \texttt{ANALYSIS\_PLAN.md} --- the frozen plan; \texttt{results/frozen/} --- thresholds and checkpoint fingerprints.
+\item \texttt{results/test/} --- every test result; \texttt{results/extra/} --- Step 17.
+\end{itemize}
+
+\end{document}
