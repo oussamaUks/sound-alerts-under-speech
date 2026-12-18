@@ -1,13 +1,28 @@
-# Do Small Sound-Alert Detectors Need Selective Memory?
+<div align="center">
 
-**Detecting household sounds under overlapping speech**
+**SOUND AWARENESS · NEURAL NETWORKS · ACCESSIBILITY**
 
-| | |
-|---|---|
-| **Authors** | Mohammed Amine Rourrou<br>Oussama Oukkassou |
-| **Supervisor** | Asmaa Mourhir |
-| **Course** | CSC5354 – Neural Networks |
-| **University** | Al Akhawayn University in Ifrane, Morocco |
+# Do Small Sound-Alert Detectors<br>Need Selective Memory?
+
+### Detecting household sounds under overlapping speech
+
+How much memory does a small, real-time sound detector need when speech is in the way?
+
+[![Read the paper](https://img.shields.io/badge/READ_THE_PAPER-PDF-6C63FF?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](docs/paper/Final_Paper.pdf)
+[![Explore the results](https://img.shields.io/badge/EXPLORE-THE_RESULTS-087E8B?style=for-the-badge)](#5-results)
+[![View the notebooks](https://img.shields.io/badge/VIEW-THE_NOTEBOOKS-ED8B00?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks)
+
+**Mohammed Amine Rourrou · Oussama Oukkassou**<br>
+Supervised by **Asmaa Mourhir**<br>
+CSC5354 · Neural Networks · Al Akhawayn University in Ifrane, Morocco
+
+</div>
+
+---
+
+> **The finding:** Memory helped on average, but not consistently across all training runs. Mamba's selective memory did not outperform a plain state-space model in this setting.
+
+---
 
 ## Contents
 
@@ -124,7 +139,8 @@ The project is organized so that each folder has one role:
 ├── results/            Saved tables: runs, analysis, frozen thresholds, test, extra tests
 ├── docs/
 │   ├── explainer/      Longer explanation of the project (LaTeX)
-│   └── images/         Diagrams used in this README
+│   ├── images/         Diagrams used in this README
+│   └── paper/          Final paper (PDF and Word)
 ├── ANALYSIS_PLAN.md    Hypotheses and rules, fixed before the test
 └── requirements.txt    Python packages
 ```
@@ -148,6 +164,7 @@ This README gives an overview of the project. For more detail, the following doc
 
 | Document | What it explains |
 |---|---|
+| [Final paper (PDF)](docs/paper/Final_Paper.pdf) | The complete research paper, including the methods and findings |
 | [Analysis plan](ANALYSIS_PLAN.md) | The hypotheses, metrics and decision rules, which were fixed before the test |
 | [Project explainer](docs/explainer/explainer.tex) | A longer explanation of the project and its results (LaTeX source, with its [figures](docs/explainer/figs)) |
 | [Notebooks](notebooks) | Each step of the experiment, with its explanation, code and saved outputs |
