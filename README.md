@@ -6,72 +6,113 @@ Mohammed Amine Rourrou and Oussama Oukkassou
 Supervisor: Asmaa Mourhir
 CSC5354 Neural Networks, Al Akhawayn University in Ifrane
 
-📄 [Read the paper (PDF)](docs/paper/Final_Paper.pdf) · 🔊 [Dataset](#dataset) · ⚙️ [Setup](#setup)
+[Read the paper (PDF)](docs/paper/Final_Paper.pdf)
 
----
+## Contents
 
-## Overview
+1. [Introduction](#1-introduction)
+2. [Data and mixing](#2-data-and-mixing)
+3. [Models](#3-models)
+4. [Test protocol](#4-test-protocol)
+5. [Results](#5-results)
+6. [Limitations](#6-limitations)
+7. [Repository structure](#7-repository-structure)
+8. [Dataset](#8-dataset)
+9. [How to run the project](#9-how-to-run-the-project)
+10. [Use of generative AI](#10-use-of-generative-ai)
 
-Deaf and hard-of-hearing people can miss important sounds at home, especially when someone is talking. This project detects three of them under speech: a **door knock**, a **crying baby** and a **clock alarm**.
+## 1. Introduction
 
-The detectors are small (about 50,000 parameters) and **causal**, which means that they use only past and present audio. They share the same CNN; only the memory block after it changes. We can therefore ask two questions:
+Deaf and hard-of-hearing people can miss important sounds at home. For this reason, sound-awareness systems listen for these sounds and show an alert. However, a real home is rarely quiet: people talk, and their speech often covers the sound that matters.
 
-1. Does memory help a small detector under speech?
-2. Does the *selective* memory of Mamba add anything to a plain state-space model?
+This project therefore studies the detection of three sounds under speech: a **door knock**, a **crying baby** and a **clock alarm**. Since such a system should run on a home device, our detectors are small, with about 50,000 parameters. In addition, they are **causal**, which means that they use only past and present audio, because a live system cannot wait for the future.
 
-**Short answer:** memory helped on average, but not in every seed. Mamba was not better than the plain state-space model.
+A sound is often easier to recognize when the model remembers what it has just heard. For example, several hits in a row suggest knocking. This leads to two questions:
 
-## Data and mixing
+- Does memory help a small detector under speech?
+- Does the *selective* memory of Mamba add anything to a plain state-space model?
 
-ESC-50 sounds are mixed with LibriSpeech speech at several target-to-speech ratios (TSR). At 0 dB, both are equally loud; at −5 dB, the speech is louder.
+**In short,** memory helped on average, but not in every training run. In contrast, Mamba was not better than the plain state-space model.
+
+## 2. Data and mixing
+
+The household sounds come from **ESC-50**, whereas the speech comes from **LibriSpeech**. We mix them at a chosen **target-to-speech ratio (TSR)**, which compares the loudness of the target with that of the speech. At +10 dB, the target is clearly louder. At 0 dB, both are equally loud, while at −5 dB the speech is louder, so the task becomes harder.
 
 ![ESC-50 clips are mixed with LibriSpeech speech at five levels, then used in 10-second streaming scenes](docs/images/1_data.png)
 
-## Model
+To keep the evaluation fair, no speaker appears in more than one partition. Moreover, each test clip keeps the same speech at every level; as a result, only the loudness changes. Finally, we also build 10-second scenes, because they are closer to live use than separate clips.
+
+## 3. Models
+
+All the detectors follow the same steps. First, the audio becomes a spectrogram, which shows how its frequencies change over time. Next, a causal CNN extracts local patterns, such as the sudden start of a knock. A memory block then combines these patterns with what came before. Finally, a linear layer gives one score for each of the three sounds.
 
 ![A mixture goes through a feature encoder, one of four memory blocks (P, G, L or M), and a frame head that gives clip and streaming scores](docs/images/2_model.png)
 
-| Model | Memory block | Parameters |
-|---|---|---|
-| **P** | None (the same small network on each frame) | 51,011 |
-| **G** | GRU | 48,803 |
-| **L** | Plain state-space model, with the same Δ, B and C at every frame | 51,795 |
-| **M** | Mamba, with Δ, B and C computed from each frame | 52,691 |
+Only the memory block changes from one model to another. Consequently, a difference in the results can be linked to the memory itself.
 
-## Protocol
+| Model | Memory block | How it remembers | Parameters |
+|---|---|---|---|
+| **P** | Per-frame network | It does not; it is our baseline | 51,011 |
+| **G** | GRU | Gates decide what to keep and what to update | 48,803 |
+| **L** | Plain state-space model | The same memory rule (Δ, B, C) is used at every frame | 51,795 |
+| **M** | Mamba | The memory rule is computed from each frame (*selection*) | 52,691 |
 
-The hypotheses, thresholds and 30 trained models were fixed before the test, which was run only once. The rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
+L and M are almost identical, except for selection. Therefore, comparing them shows whether selection is useful.
+
+We also compare two ways of training. **S** models hear clips mixed with speech, whereas **O** models hear only clean clips. For instance, M-S is Mamba trained with speech.
+
+## 4. Test protocol
+
+Results can be misleading if choices are changed after seeing the test. To avoid this, we fixed the hypotheses, the thresholds and the 30 trained models **before** the test, and then ran it only once. The complete rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 
 ![Six steps: train, validate, freeze, test once, measure and decide, followed by hypotheses H1 to H5](docs/images/3_protocol.png)
 
-## Results
+Furthermore, training depends partly on chance. Each model was thus trained five times, with five random seeds. A hypothesis is called *supported* only if all five seeds agree and the mean difference is larger than its standard deviation.
 
-Macro average precision (AP) on the test set, mean over 5 seeds. **S** models were trained with speech, and **O** models on clean clips only.
+## 5. Results
+
+### 5.1 Detection under speech
+
+The table gives the macro average precision (macro-AP) on the test set, as a mean over five seeds. A higher value is better, and 1 is perfect.
 
 | Model | Clean | +10 dB | +5 dB | 0 dB | −5 dB | All levels |
 |---|---|---|---|---|---|---|
 | P-S | 0.616 | 0.562 | 0.525 | 0.493 | 0.436 | 0.526 |
-| G-S | 0.680 | 0.634 | 0.605 | 0.554 | **0.499** | 0.594 |
+| G-S | 0.680 | **0.634** | **0.605** | 0.554 | **0.499** | 0.594 |
 | L-S | 0.679 | 0.628 | 0.588 | 0.555 | 0.483 | 0.587 |
 | M-S | 0.693 | 0.633 | 0.604 | **0.560** | 0.490 | **0.596** |
 | P-O | 0.662 | 0.573 | 0.508 | 0.446 | 0.389 | 0.516 |
 | M-O | **0.769** | 0.577 | 0.494 | 0.445 | 0.377 | 0.533 |
 
-Bold: highest mean among clean, 0 dB, −5 dB and all levels.
+*Bold: highest mean in each column.*
 
 <p align="center"><img src="docs/images/4_results.png" width="560" alt="Test macro-AP falls for every model as speech gets louder; the speech-trained memory models stay above P-S on average"></p>
 
-| Hypothesis | Verdict |
-|---|---|
-| H1: memory beats P under speech | Not supported (better on average, but one seed disagrees each time) |
-| H2: Mamba beats the plain state-space model under speech | Not supported |
-| H3: alerts arrive within about 1 s | Supported (median 0.85 s for detected sounds, M-S at 0 dB) |
-| H4: Δ is higher on targets than on speech | Not supported |
-| H5: training with speech helps | Partly supported (clear for Mamba at −5 dB) |
+As expected, every model becomes weaker as the speech gets louder. Among the models trained with speech, the three memory models (G-S, L-S and M-S) are almost equal, and they stay above P-S on average. On the other hand, M-O is the best model on clean clips but the weakest at −5 dB, because it never heard speech during training.
 
-**Limits.** There are only 8 test clips per sound, the mixtures are artificial, and no deaf or hard-of-hearing person took part. The detectors are not ready for daily use.
+### 5.2 Hypotheses
 
-## Repository structure
+| Hypothesis | Verdict | Reason |
+|---|---|---|
+| **H1:** memory beats P under speech | Not supported | Better on average, but one seed disagrees each time |
+| **H2:** Mamba beats the plain state-space model under speech | Not supported | The difference is close to zero and changes sign |
+| **H3:** alerts arrive within about 1 s | Supported | Median delay of 0.85 s for M-S at 0 dB |
+| **H4:** Δ is higher on targets than on speech | Not supported | Δ is almost the same on both |
+| **H5:** training with speech helps | Partly supported | Clear for Mamba at −5 dB, but not in the other checks |
+
+"Not supported" does not mean that memory is useless. Rather, it means that our evidence is not consistent enough. Likewise, the delay in H3 covers only the sounds that were detected: M-S detected 53 % of the targets at 0 dB.
+
+### 5.3 What we learned
+
+For a small detector, training with speech is a good choice when speech is expected. A simple memory block is also a reasonable first choice, although our results do not prove that it is better than no memory. By contrast, we found no benefit from the more complex selection of Mamba in this setting.
+
+## 6. Limitations
+
+These conclusions should be read with care. First, there are only 8 test clips per sound, so a single clip can change the score. Second, the mixtures are artificial and do not replace recordings from real homes. In addition, no deaf or hard-of-hearing person took part in the study. Detection is still too low and false alerts are too frequent; consequently, the detectors are not ready for daily use.
+
+## 7. Repository structure
+
+The project is organized so that each folder has one role:
 
 ```
 ├── notebooks/          The experiment, step by step
@@ -87,24 +128,26 @@ Bold: highest mean among clean, 0 dB, −5 dB and all levels.
 └── requirements.txt    Python packages
 ```
 
+The notebooks follow the order of the experiment, so it is best to read them from 01 to 07:
+
 | Notebook | Purpose |
 |---|---|
-| [01_data](notebooks/01_data.ipynb) | Splits, mixing with speech, features, validation set |
-| [02_models](notebooks/02_models.ipynb) | Builds the four models; causality and overfit checks |
-| [03_train](notebooks/03_train.ipynb) | First training runs, with one seed |
-| [03c_train_5seeds](notebooks/03c_train_5seeds.ipynb) | Final 30 runs (6 conditions × 5 seeds) |
-| [04_analysis](notebooks/04_analysis.ipynb) | Validation results and streaming scenes |
-| [05_freeze](notebooks/05_freeze.ipynb) | Fixes the models and thresholds before the test |
-| [06_test](notebooks/06_test.ipynb) | Final test, run only once |
-| [07_extra_tests](notebooks/07_extra_tests.ipynb) | New type of speech (MUSAN) and Δ intervention |
+| [01_data](notebooks/01_data.ipynb) | Prepares the splits, the mixtures, the features and the validation set |
+| [02_models](notebooks/02_models.ipynb) | Builds the four models and checks that they are causal and able to learn |
+| [03_train](notebooks/03_train.ipynb) | Runs the first trainings with one seed |
+| [03c_train_5seeds](notebooks/03c_train_5seeds.ipynb) | Trains the final 30 models (6 conditions × 5 seeds) |
+| [04_analysis](notebooks/04_analysis.ipynb) | Studies the validation results and the streaming scenes |
+| [05_freeze](notebooks/05_freeze.ipynb) | Fixes the models and the thresholds before the test |
+| [06_test](notebooks/06_test.ipynb) | Runs the final test, only once |
+| [07_extra_tests](notebooks/07_extra_tests.ipynb) | Tests a new type of speech (MUSAN) and the role of Δ |
 
-## Dataset
+## 8. Dataset
 
-The audio is too large for GitHub. Download the folder here:
+The audio files are too large for GitHub; they are therefore shared separately:
 
-**➡️ [Dataset on OneDrive](https://alakhawayn365-my.sharepoint.com/:f:/g/personal/o_oukkassou_aui_ma/IgDdAE424m3KT7I0fydt0-bwAQS2dU9ymony2tLrYD74vf8?e=5KlDPr)**
+**[Download the dataset from OneDrive](https://alakhawayn365-my.sharepoint.com/:f:/g/personal/o_oukkassou_aui_ma/IgDdAE424m3KT7I0fydt0-bwAQS2dU9ymony2tLrYD74vf8?e=5KlDPr)**
 
-Then place it in the project folder with this layout:
+After the download, place the files in the project folder with the following layout. Otherwise, the code will not find them.
 
 ```
 Dataset/
@@ -115,20 +158,20 @@ Dataset/
 └── 3 - ESC50 Dataset/ESC-50-master/ESC-50-master/      audio/ and meta/esc50.csv
 ```
 
-The original sources are [ESC-50](https://github.com/karolpiczak/ESC-50), [LibriSpeech](https://www.openslr.org/12) (dev-clean and test-clean) and [MUSAN](https://www.openslr.org/17) (`speech/us-gov`). Please follow their licenses.
+Alternatively, the data can be downloaded from the original sources: [ESC-50](https://github.com/karolpiczak/ESC-50), [LibriSpeech](https://www.openslr.org/12) (dev-clean and test-clean) and [MUSAN](https://www.openslr.org/17) (`speech/us-gov`). In both cases, please follow their licenses.
 
-## Setup
+## 9. How to run the project
 
-1. Install Python 3.11, then the packages:
+1. First, install Python 3.11 and the packages:
    ```
    pip install -r requirements.txt
    ```
-2. Download the dataset as explained above.
-3. In [src/config.py](src/config.py), set `OUT` to a folder for the large files (features, trained models, figures).
-4. Open the project folder in VS Code and run the notebooks in order. With another Jupyter client, first add the project folder to `PYTHONPATH`, so that `src` can be imported.
+2. Next, download the dataset as explained in [section 8](#8-dataset).
+3. Then, open [src/config.py](src/config.py) and set `OUT` to a folder for the large files, such as the features, the trained models and the figures.
+4. Finally, open the project folder in VS Code and run the notebooks in order. If you use another Jupyter client, add the project folder to `PYTHONPATH` first, so that `src` can be imported.
 
-Trained models are not included; `03c_train_5seeds` trains them again in about 70 minutes on our GPU. However, retraining does not give exactly the same models. For this reason, `06_test` accepts only the original frozen models, and it does not run again while `results/test/DONE.json` exists.
+The trained models are not included, because they are stored outside the repository. They can be trained again with `03c_train_5seeds`, which took about 70 minutes on our GPU. However, a new training does not give exactly the same models. For this reason, `06_test` accepts only the original frozen models; moreover, it does not run again while `results/test/DONE.json` exists.
 
-## Use of generative AI
+## 10. Use of generative AI
 
-Claude (Anthropic) helped with the writing, figures, experiment planning, code and checking of this project, and Canva AI was used to edit the presentation. The authors ran the training and test notebooks and take full responsibility for the content.
+Claude (Anthropic) helped with the writing, figures, experiment planning, code and checking of this project. In addition, Canva AI was used to edit the presentation. The authors ran the training and test notebooks and take full responsibility for the content.
