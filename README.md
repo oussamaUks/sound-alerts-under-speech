@@ -12,13 +12,27 @@ How much memory does a small, real-time sound detector need when speech is in th
 [![Explore the results](https://img.shields.io/badge/EXPLORE-THE_RESULTS-087E8B?style=for-the-badge)](#5-results)
 [![View the notebooks](https://img.shields.io/badge/VIEW-THE_NOTEBOOKS-ED8B00?style=for-the-badge&logo=jupyter&logoColor=white)](notebooks)
 
-**[Mohammed Amine Rourrou](https://github.com/MohammedAmineRourrou) · Oussama Oukkassou**<br>
+**[Mohammed Amine Rourrou](https://github.com/MohammedAmineRourrou) · [Oussama Oukkassou](https://github.com/oussamaUks)**<br>
 Supervised by **Asmaa Mourhir**<br>
 CSC5354 · Neural Networks · Al Akhawayn University in Ifrane, Morocco
 
 </div>
 
 ---
+
+### From sound to alert
+
+```mermaid
+flowchart LR
+    A["🎙️ Audio mixture<br/>Household sound + speech"] --> B["🧠 Sound detector<br/>Causal CNN + optional memory"]
+    B --> C["🔔 Predicted alert<br/>Knock · baby cry · alarm"]
+    classDef audio fill:#e8f4ff,stroke:#3282b8,color:#142d4e
+    classDef detector fill:#eeeaff,stroke:#6c63ff,color:#30245d
+    classDef alert fill:#e4f8f2,stroke:#078a70,color:#12493d
+    class A audio
+    class B detector
+    class C alert
+```
 
 > **The finding:** Memory helped on average, but not consistently across all training runs. Mamba's selective memory did not outperform a plain state-space model in this setting.
 
