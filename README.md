@@ -65,7 +65,7 @@ We also compare two ways of training. **S** models hear clips mixed with speech,
 
 ## 4. Test protocol
 
-Results can be misleading if choices are changed after seeing the test. To avoid this, we fixed the hypotheses, the thresholds and the 30 trained models **before** the test, and then ran it only once. The complete rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
+Results can be misleading if choices are changed after seeing the test. To avoid this, we fixed the hypotheses, the thresholds and the 30 trained models **before** the test, and then ran it only once. The complete rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md). The commit that fixed them (`d9eba2c`) can be checked in the original Git history, which is kept under the tag [`original-history`](https://github.com/oussamaUks/sound-alerts-under-speech/commits/original-history).
 
 ![Six steps: train, validate, freeze, test once, measure and decide, followed by hypotheses H1 to H5](docs/images/3_protocol.png)
 
